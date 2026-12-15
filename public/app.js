@@ -22,6 +22,7 @@ async function initFirebase(){
     const a = app.initializeApp(C.firebase);
     fb = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
     auth.onAuthStateChanged(fb.auth, onUser);
+    finishEmailLink();
   } catch (e) { console.warn("Firebase not loaded, preview mode", e); fb = null; renderWho(); }
 }
 
@@ -63,10 +64,39 @@ function askContact(u){
     close(); };
 }
 
-async function signIn(){
-  if (!fb) { toast("Preview mode: progress is saved in this browser only."); return false; }
+async function googleIn(){
   try { await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider()); return true; }
   catch (e) { if (e.code !== "auth/popup-closed-by-user") toast("Sign-in failed: " + (e.code || e.message)); return false; }
+}
+/* sign-in box: Google, or a sign-in link sent by email (no password) */
+const EK = "learn-email-for-signin";
+function signIn(){
+  if (!fb) { toast("Preview mode: progress is saved in this browser only."); return Promise.resolve(false); }
+  $("#sbox")?.remove();
+  return new Promise(res => {
+    document.body.insertAdjacentHTML("beforeend", `<div class="cbox sbox" id="sbox" role="dialog" aria-label="Sign in">
+      <b>Sign in to save your progress</b>
+      <button id="sg" class="primary">Continue with Google</button>
+      <span class="or">or get a sign-in link by email</span>
+      <form id="sf"><input id="se" type="email" required placeholder="you@example.com" autocomplete="email"><button class="primary">Email me a link</button></form>
+      <small id="sm">No password needed. Open the link on any phone or laptop.</small>
+      <div><button id="sx">Close</button></div></div>`);
+    const close = ok => { $("#sbox")?.remove(); res(ok); };
+    $("#sx").onclick = () => close(false);
+    $("#sg").onclick = async () => close(await googleIn());
+    $("#sf").onsubmit = async e => { e.preventDefault(); const em = $("#se").value.trim();
+      try { await fb.A.sendSignInLinkToEmail(fb.auth, em, { url: location.origin + location.pathname, handleCodeInApp: true });
+        localStorage.setItem(EK, em); $("#sf").remove(); $("#sm").textContent = `Link sent to ${em}. Open it to sign in (check spam too).`; }
+      catch (er) { toast("Could not send the link: " + (er.code || er.message)); } };
+  });
+}
+async function finishEmailLink(){
+  const { A, auth } = fb; if (!A.isSignInWithEmailLink(auth, location.href)) return;
+  let em = localStorage.getItem(EK) || prompt("Please type the email you used for the sign-in link");
+  if (!em) return;
+  try { await A.signInWithEmailLink(auth, em.trim(), location.href); localStorage.removeItem(EK); toast("Signed in."); }
+  catch (e) { toast("This sign-in link is old or already used. Please ask for a new one."); }
+  history.replaceState(null, "", location.pathname + location.hash);
 }
 function signOut(){ fb && fb.A.signOut(fb.auth); done = {}; lsSave(); render(); }
 
@@ -92,7 +122,7 @@ const countDone = (slug, list) => list.filter(i => done[slug]?.[i.id]).length;
 function renderWho(){
   const w = $("#who");
   if (user) w.innerHTML = `<span class="name">${esc(user.displayName || user.email)}</span><button class="ghost" id="out">Sign out</button>`;
-  else if (fb) w.innerHTML = `<button id="in" class="primary">Sign in with Google</button>`;
+  else if (fb) w.innerHTML = `<button id="in" class="primary">Sign in</button>`;
   else w.innerHTML = `<span class="muted small">Preview mode</span>`;
 }
 
