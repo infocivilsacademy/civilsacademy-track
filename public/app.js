@@ -1,0 +1,349 @@
+{
+const C = window.LEARN_CONFIG || {};
+const FB_V = "13.4.0";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = "learn-progress-v1";
+let catalog = [], subjects = {}, done = {}, user = null, fb = null, filter = "all";
+const DK = "learn-dream-v1";
+let dream = { exam: "UPSC" };
+let shownP = 0;  // where the walker currently stands, for the walk animation
+
+// ---------- storage: browser copy always, Firestore when signed in ----------
+function lsLoad(){ try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } }
+function lsSave(){ try { localStorage.setItem(LS, JSON.stringify(done)); } catch {} }
+done = lsLoad();
+
+async function initFirebase(){
+  if (!C.firebase || !C.firebase.apiKey) return;
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${FB_V}/`;
+    const [app, auth, fs] = await Promise.all(["firebase-app.js","firebase-auth.js","firebase-firestore.js"].map(f => import(base + f)));
+    const a = app.initializeApp(C.firebase);
+    fb = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
+    auth.onAuthStateChanged(fb.auth, onUser);
+  } catch (e) { console.warn("Firebase not loaded, preview mode", e); fb = null; renderWho(); }
+}
+
+async function onUser(u){
+  user = u; renderWho();
+  if (!u) return;
+  const { F, db } = fb;
+  const ref = F.doc(db, "progress", u.uid);
+  try {
+    const snap = await F.getDoc(ref);
+    const remote = snap.exists() ? snap.data() : {};
+    // merge: anything ticked on this device before sign-in is kept
+    const merged = {};
+    for (const src of [remote, done]) for (const s in src) if (src[s] && typeof src[s] === "object") {
+      merged[s] = Object.assign(merged[s] || {}, src[s]);
+    }
+    done = merged; lsSave();
+    await F.setDoc(ref, done);
+    const us = await F.getDoc(F.doc(db, "users", u.uid));
+    if (C.askContact && !(us.exists() && us.data().optionalContact) && !localStorage.getItem("learn-contact-skip-" + u.uid)) askContact(u);
+    F.setDoc(F.doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", dream, lastSeen: F.serverTimestamp() }, { merge: true });
+  } catch (e) { console.warn(e); toast("Could not load saved progress. Showing this device's copy."); }
+  render();
+}
+
+function askContact(u){
+  if ($("#cbox")) return;
+  document.body.insertAdjacentHTML("beforeend", `<div class="cbox" id="cbox" role="dialog" aria-label="Daily study plan">
+    <b>Get your daily study plan on WhatsApp or Telegram</b>
+    <input id="cval" placeholder="WhatsApp number or Telegram @username" autocomplete="tel">
+    <small>Optional. Used only to send you study plans.</small>
+    <div><button id="csave" class="primary">Save</button> <button id="cskip">Skip</button></div></div>`);
+  const close = () => { localStorage.setItem("learn-contact-skip-" + u.uid, "1"); $("#cbox")?.remove(); };
+  $("#cskip").onclick = close;
+  $("#csave").onclick = async () => { const v = $("#cval").value.trim(); if (!v) return close();
+    try { await fb.F.setDoc(fb.F.doc(fb.db, "users", u.uid), { optionalContact: v.slice(0, 60) }, { merge: true }); toast("Saved. Watch for your study plan."); } catch (e) { console.warn(e); toast("Could not save. Try again later."); }
+    close(); };
+}
+
+async function signIn(){
+  if (!fb) { toast("Preview mode: progress is saved in this browser only."); return false; }
+  try { await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider()); return true; }
+  catch (e) { if (e.code !== "auth/popup-closed-by-user") toast("Sign-in failed: " + (e.code || e.message)); return false; }
+}
+function signOut(){ fb && fb.A.signOut(fb.auth); done = {}; lsSave(); render(); }
+
+async function setDone(slug, id, on){
+  if (C.requireLogin && fb && !user) { if (!(await signIn())) { render(); return; } }
+  done[slug] = done[slug] || {};
+  if (on) done[slug][id] = Date.now(); else delete done[slug][id];
+  lsSave(); painter ? painter() : paintProgress(slug);
+  if (fb && user) {
+    try { await fb.F.updateDoc(fb.F.doc(fb.db, "progress", user.uid), { [`${slug}.${id}`]: on ? Date.now() : fb.F.deleteField() }); }
+    catch { try { await fb.F.setDoc(fb.F.doc(fb.db, "progress", user.uid), done); } catch { toast("Not saved online. Check your connection."); } }
+  }
+}
+
+// ---------- data ----------
+async function getJSON(p){ const r = await fetch(p, { cache: "no-cache" }); if (!r.ok) throw new Error(p); return r.json(); }
+async function subject(slug){ return subjects[slug] || (subjects[slug] = await getJSON(`subjects/${slug}.json`)); }
+const pct = (n, d) => d ? Math.round(100 * n / d) : 0;
+const countDone = (slug, list) => list.filter(i => done[slug]?.[i.id]).length;
+
+// ---------- views ----------
+function renderWho(){
+  const w = $("#who");
+  if (user) w.innerHTML = `<span class="name">${esc(user.displayName || user.email)}</span><button class="ghost" id="out">Sign out</button>`;
+  else if (fb) w.innerHTML = `<button id="in" class="primary">Sign in with Google</button>`;
+  else w.innerHTML = `<span class="muted small">Preview mode</span>`;
+}
+
+function bar(p, big){ return `<div class="bar${big ? " big" : ""}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`; }
+
+const examsList = () => (C.exams || [...new Set(catalog.map(c => c.exam))]);
+const doneIn = c => Math.min(Object.keys(done[c.slug] || {}).length, c.count);
+function roll(list){ const d = list.reduce((n, c) => n + doneIn(c), 0), t = list.reduce((n, c) => n + c.count, 0); return { d, t, p: pct(d, t) }; }
+const catOrder = n => { const i = (C.categories || []).indexOf(n); return i < 0 ? 99 : i; };
+const catOf = c => c.category || "Current Affairs";
+const byExam = e => catalog.filter(c => (c.exam || "").toLowerCase() === e.toLowerCase())
+  .map((c, i) => [c, i]).sort((a, b) => catOrder(catOf(a[0])) - catOrder(catOf(b[0])) || a[1] - b[1]).map(x => x[0]);
+const groupBy = (list, f) => list.reduce((m, c) => ((m[f(c)] = m[f(c)] || []).push(c), m), {});
+const modCard = c => { const p = pct(doneIn(c), c.count); return `<a class="card" href="#s-${esc(c.slug)}"><b>${esc(c.title)}${c.source ? ` <span class="src">${esc(c.source)}</span>` : ""}</b><span class="muted">${c.count} topics${c.questions ? ` · ${c.questions.toLocaleString("en-IN")} questions` : ""}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; };
+const DUAL = () => C.dualViewCategory || "Current Affairs";
+const VK = "learn-caview-v1";
+let caView = (() => { try { return localStorage.getItem(VK) || "month"; } catch { return "month"; } })();
+const slugify = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const monthOrd = t => { const m = String(t).toLowerCase().match(/([a-z]{3})[a-z]*\.?\s*'?(\d{2,4})?/); const i = m ? MONTHS.indexOf(m[1]) : -1; const y = m && m[2] ? +(m[2].length === 2 ? "20" + m[2] : m[2]) : 0; return i < 0 ? 999999 : y * 100 + i; };
+async function topicsOf(mods){
+  const out = [];
+  for (const c of mods) { let d; try { d = await subject(c.slug); } catch { continue; }
+    for (const t of d.topics) out.push({ slug: c.slug, id: t.id, title: t.title, subject: t.subject || c.subject || "General", month: c.title, source: c.source || "" }); }
+  return out;
+}
+const tDone = list => list.filter(x => done[x.slug]?.[x.id]).length;
+function dualHTML(cname, mods, tops){
+  const q = roll(mods), byM = groupBy(tops, x => x.month), byS = groupBy(tops, x => x.subject);
+  const cards = caView === "month"
+    ? Object.keys(byM).sort((a, b) => monthOrd(a) - monthOrd(b)).map(k => [k, byM[k], "m"])
+    : Object.keys(byS).sort().map(k => [k, byS[k], "s"]);
+  return `<section class="cat" id="cat-${slugify(cname)}"><header><h3>${esc(cname)}</h3><span class="tp">${q.p}%</span></header>${bar(q.p)}
+    <div class="filters views" role="group" aria-label="View">${[["month", "Month by month"], ["subject", "Subject wise"]].map(([k, n]) => `<button class="chip${caView === k ? " on" : ""}" data-view="${k}">${n}</button>`).join("")}</div>
+    <div class="cards dual">${cards.map(([k, l, kind]) => { const p = pct(tDone(l), l.length), srcs = [...new Set(l.map(x => x.source).filter(Boolean))];
+      return `<a class="card" href="#v-${kind}-${slugify(k)}"><b>${esc(k)}${srcs.map(x => ` <span class="src">${esc(x)}</span>`).join("")}</b><span class="muted">${l.length} topics${kind === "s" ? ` · ${new Set(l.map(x => x.month)).size} months` : ` · ${new Set(l.map(x => x.subject)).size} subjects`}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; }).join("")}</div>${caBtn()}</section>`;
+}
+const plink = cat => (C.practiceLinks || {})[cat || ""] || "";
+const lec = cat => plink(cat) ? `<a class="qn prac" href="${esc(plink(cat))}" target="_blank" rel="noopener">Lectures ↗</a>` : "";
+const caBtn = () => plink(DUAL()) ? `<a class="pbtn" href="${esc(plink(DUAL()))}" target="_blank" rel="noopener">Full course: current affairs lectures ↗</a>` : "";
+const qsum = ms => ms.reduce((n, c) => n + (c.questions || 0), 0);
+const qlab = ms => { const n = qsum(ms); return n ? ` <span class="qn">${n.toLocaleString("en-IN")} Qs</span>` : ""; };
+function catHTML(cname, mods){
+  const q = roll(mods), subs = groupBy(mods, c => c.subject || "General");
+  return `<section class="cat"><header><h3>${esc(cname)}</h3><span class="tp">${qlab(mods)} ${q.p}%</span></header>${bar(q.p)}
+    <div class="subs">${Object.entries(subs).map(([sn, ms]) => { const r = roll(ms); return `
+      <div class="trk"><header><h4>${esc(sn)}</h4><span class="tp">${qlab(ms)} ${r.p}%</span></header>${bar(r.p)}
+        <div class="cards">${ms.map(modCard).join("")}</div>${plink(cname) && qsum(ms) ? `<a class="pbtn" href="${esc(plink(cname))}" target="_blank" rel="noopener">Full course: lectures + ${qsum(ms).toLocaleString("en-IN")} questions ↗</a>` : ""}</div>`; }).join("")}</div></section>`;
+}
+
+async function listView(kind, key){
+  const e = dream.exam, mods = byExam(e).filter(c => catOf(c) === DUAL()), tops = await topicsOf(mods);
+  const sel = tops.filter(x => slugify(kind === "m" ? x.month : x.subject) === key);
+  if (!sel.length) { $("#app").innerHTML = `<p class="pad">Nothing here yet. <a href="#home">Back</a></p>`; return; }
+  const name = kind === "m" ? sel[0].month : sel[0].subject;
+  const groups = groupBy(sel, x => kind === "m" ? x.subject : x.month);
+  const order = Object.keys(groups).sort(kind === "m" ? undefined : (a, b) => monthOrd(a) - monthOrd(b));
+  $("#app").innerHTML = `
+    <section class="shead"><a href="#home" class="back">← ${esc(e)} · ${esc(DUAL())} · ${kind === "m" ? "Month by month" : "Subject wise"}</a>
+      <h1>${esc(name)}</h1>${caBtn()}
+      <div class="overall"><div class="ov-num"><b id="ovp">0%</b><span id="ovn"></span></div>${bar(0, true)}</div>
+      <div class="filters" role="group" aria-label="Show">${["all", "pending", "done"].map(f => `<button data-f="${f}" class="chip${filter === f ? " on" : ""}">${{ all: "All topics", pending: "Still to do", done: "Completed" }[f]}</button>`).join("")}</div>
+    </section>
+    ${order.map(g => `<h3 class="lgrp">${esc(g)} <span class="tp" data-g="${esc(slugify(g))}"></span></h3><div class="list" data-gl="${esc(slugify(g))}">${groups[g].map(x => `
+      <label class="item topic-row" data-k="${esc(x.slug + "|" + x.id)}"><span class="ck"><input type="checkbox" data-s="${esc(x.slug)}" data-id="${esc(x.id)}"${done[x.slug]?.[x.id] ? " checked" : ""}>${BOX}</span><span class="it">${esc(x.title)}</span>${lec(DUAL())}</label>`).join("")}</div>`).join("")}
+    <p class="empty muted pad" hidden></p>`;
+  painter = () => {
+    const n = tDone(sel), p = pct(n, sel.length);
+    $("#ovp").textContent = p + "%"; $("#ovn").textContent = ` ${n} of ${sel.length} topics done`; setBar($(".overall .bar"), p);
+    let shown = 0;
+    for (const g of order) { const l = groups[g]; document.querySelector(`[data-g="${slugify(g)}"]`).textContent = `${tDone(l)}/${l.length}`;
+      let vis = 0; for (const x of l) { const row = document.querySelector(`[data-k="${CSS.escape(x.slug + "|" + x.id)}"]`), d = !!done[x.slug]?.[x.id];
+        row.hidden = filter === "pending" ? d : filter === "done" ? !d : false; if (!row.hidden) vis++; }
+      document.querySelector(`[data-gl="${slugify(g)}"]`).hidden = !vis; document.querySelector(`[data-g="${slugify(g)}"]`).parentElement.hidden = !vis; shown += vis; }
+    const em = $(".empty"); em.hidden = shown > 0; em.textContent = filter === "done" ? "Nothing completed yet. Tick a topic when you finish it." : "All topics done. Well done!";
+  };
+  painter();
+}
+let painter = null;
+
+function saveDream(){
+  try { localStorage.setItem(DK, JSON.stringify(dream)); } catch {}
+  if (fb && user) fb.F.setDoc(fb.F.doc(fb.db, "users", user.uid), { dream }, { merge: true }).catch(() => {});
+}
+
+// journey line: Start -> one station per month (spaced by topic count) -> goal photo
+const LP = "learn-lastp-v1";
+const BOX = `<svg class="box" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6.5 C11 5.5 19 6 25 5.8 C25.6 12 25 19 25.4 25 C18 25.6 11 24.8 5.2 25.3 C4.6 19 5.4 12 5 6.5Z"/><path class="tick" d="M8 15 L13 21 L27 3"/></svg>`;
+const FIG = `<svg viewBox="0 0 24 40" class="fig" aria-hidden="true"><circle cx="13" cy="5" r="3.4"/><path d="M12.5 9.5 L10.5 22 M12 12 L6.5 18.5 M12 12 L17.5 17 M10.5 22 L5.5 32 L3 38 M10.5 22 L15.5 30 L19 38" class="limbs"/><path d="M13 10.5 h-0.5 l-2 11.5" class="torso"/><rect x="14.5" y="14" width="5.5" height="7" rx="1" class="bk"/></svg>`;
+const BLD = `<svg viewBox="0 0 64 56" class="bld" aria-hidden="true"><path d="M32 3 V-6" /><path d="M32 -6 h10 l-3 3 3 3 h-10"/><path d="M4 18 L32 5 L60 18 Z M6 22 H58 M8 22 V46 M18 22 V46 M28 22 V46 M36 22 V46 M46 22 V46 M56 22 V46 M3 46 H61 V52 H3 Z"/></svg>`;
+function examTime(e){
+  const x = (C.examDates || {})[e]; if (!x || !x.date) return null;
+  const day = 864e5, d0 = new Date(x.start + "T00:00:00"), d1 = new Date(x.date + "T00:00:00"), now = new Date(); now.setHours(0, 0, 0, 0);
+  const tp = Math.max(0, Math.min(100, Math.round(100 * (now - d0) / (d1 - d0))));
+  return { ...x, tp, left: Math.max(0, Math.ceil((d1 - now) / day)), when: d1.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) };
+}
+function timelineHTML(e, p, left){
+  const t = examTime(e);
+  if (!t) return `<div class="time"><p class="note">Exam date not set yet.</p></div>`;
+  const perDay = t.left ? left / t.left : left;
+  const pace = left === 0 ? "Everything is done. Keep revising." : `To finish before prelims: about <b>${perDay < 1 ? (perDay * 7).toFixed(1) + "</b> topics a week" : Math.ceil(perDay) + "</b> topics a day"} (${left} topics in ${t.left} days)`;
+  return `<div class="time">
+    <div class="tl-row"><span>Topics done</span>${bar(p)}<b>${p}%</b></div>
+    <p class="tl-sum">${pace}</p>
+  </div>`;
+}
+function journeyHTML(list, p){
+  // straight line from TODAY to the UPSC Prelims date: only the time that is left
+  const t = examTime(dream.exam), M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  if (!t) return `<div class="track"></div>`;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const d1 = new Date(t.date + "T00:00:00"), span = Math.max(1, d1 - now);
+  let ticks = "";
+  for (let d = new Date(now.getFullYear(), now.getMonth() + 1, 1); d < d1; d.setMonth(d.getMonth() + 1)) {
+    const at = 100 * (d - now) / span;
+    ticks += `<span class="stn" style="left:${at.toFixed(2)}%"><i></i>${at > 16 && at < 84 ? `<em>${M[d.getMonth()]}${d.getMonth() === 0 ? " ’" + String(d.getFullYear()).slice(2) : ""}</em>` : ""}</span>`;
+  }
+  const today = now.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return `<div class="track">
+      <div class="rail"></div>
+      <span class="gap"><b>${t.left}</b> days to go</span>
+      <span class="stn start" style="left:0"><i></i><em>Today · ${esc(today)}</em></span>
+      ${ticks}
+      <span class="stn end" style="left:100%"><i></i><em>Prelims · ${esc(t.when.replace(/ \d{4}$/, ""))}</em></span>
+      <div class="you">${FIG}</div>
+    </div>`;
+}
+function placeWalker(p){
+  let last = null; try { const m = JSON.parse(localStorage.getItem(LP)) || {}; if (dream.exam in m) last = m[dream.exam]; m[dream.exam] = p; localStorage.setItem(LP, JSON.stringify(m)); } catch {}
+  const diff = last === null ? 0 : p - last, d = $("#delta");
+  if (d) { d.textContent = last === null ? "" : diff ? `${diff > 0 ? "+" : "−"}${Math.abs(diff)}% since last visit` : "No change since last visit"; d.classList.toggle("down", diff < 0); }
+  const tr = $(".track"); if (tr) requestAnimationFrame(() => tr.classList.add("drawn"));
+}
+
+function subNav(list, tops){
+  const items = [];
+  const ca = list.filter(c => catOf(c) === DUAL()); if (ca.length) items.push([DUAL(), "#cat-" + slugify(DUAL()), roll(ca).p, DUAL(), 1]);
+  for (const c of list.filter(c => catOf(c) !== DUAL())) { const r = roll([c]); items.push([c.subject || c.title, `#s-${c.slug}`, r.p, catOf(c)]); }
+  if (!items.length) return "";
+  return `<nav class="subnav" aria-label="All subjects"><span class="snl">All subjects</span><div class="snr">${items.map(([n, h, p, cat, j]) => `<a class="chip sn" href="${h}"${j ? " data-jump" : ""} title="${esc(cat)}">${esc(n)} <i>${p}%</i></a>`).join("")}</div></nav>`;
+}
+async function home(){
+  const e = dream.exam, list = byExam(e), dualTops = await topicsOf(list.filter(c => catOf(c) === DUAL())), r = roll(list), goal = (C.goals || {})[e], full = ((C.examDates || {})[e] || {}).label || `${e} Prelims`;
+  $("#app").innerHTML = `
+    ${subNav(list, dualTops)}
+    <section class="journey${r.p >= 100 ? " arrived" : ""}">
+      <div class="jtop">
+        <span class="tag2">UPSC Prelims 2027 · Current Affairs</span>
+        <span id="delta" class="delta"></span>
+      </div>
+      <div class="jhead">
+        <div class="num">${r.p}<small>%</small></div>
+        <div><p class="lead">${r.p >= 100 ? "Fully ready for" : "ready for"}</p><h1>${esc(full)}</h1></div>
+      </div>
+      <div class="road">
+        ${journeyHTML(list, r.p)}
+        ${(C.goals || {})[e] ? `<figure class="goal photo" style="--g:${r.p / 100}"><div class="ph"><img src="${esc(C.goals[e].img)}" alt="${esc(C.goals[e].caption)}" width="440" height="399" decoding="async"></div><figcaption><span>${esc(C.goals[e].caption)}</span></figcaption></figure>` : `<div class="goal">${BLD}</div>`}
+      </div>
+      <div class="stats">
+        <div><b>${(examTime(e) || {}).left ?? "–"}</b><span>days left</span></div>
+        <div><b>${r.t - r.d}</b><span>topics left</span></div>
+        <div><b>${r.d}</b><span>topics done</span></div>
+      </div>
+      ${timelineHTML(e, r.p, r.t - r.d)}
+      <p class="note">${r.t ? "New current affairs topics are added every month until the exam. Keep ticking to keep moving." : `The ${esc(e)} syllabus is being added. Check back soon.`}</p>
+    </section>
+    <h2 class="group">Prelims syllabus</h2>
+    ${list.length ? Object.entries(groupBy(list, catOf)).map(([n, m]) => n === DUAL() ? dualHTML(n, m, dualTops) : catHTML(n, m)).join("") : `<p class="muted">The ${esc(e)} syllabus is being added. Check back soon.</p>`}
+`;
+  requestAnimationFrame(() => placeWalker(r.p));
+}
+
+function examView(e){
+  const list = byExam(e), r = roll(list), subs = {};
+  for (const c of list) (subs[c.subject] = subs[c.subject] || []).push(c);
+  $("#app").innerHTML = `
+    <section class="shead"><a href="#home" class="back">← All exams</a><h1>For ${esc(e)}</h1>
+      <div class="overall"><div class="ov-num"><b>${r.p}%</b> ${r.d} of ${r.t} topics done</div>${bar(r.p, true)}</div></section>
+    ${list.length ? Object.entries(subs).map(([sname, mods]) => { const q = roll(mods); return `
+      <section class="subj"><header><h2>${esc(sname)}</h2><span class="tp">${q.p}%</span></header>${bar(q.p)}
+        <div class="cards">${mods.map(c => { const p = pct(doneIn(c), c.count); return `<a class="card" href="#s-${esc(c.slug)}"><b>${esc(c.title)}</b><span class="muted">${c.count} topics</span>${bar(p)}<span class="pc">${p}% done</span></a>`; }).join("")}</div>
+      </section>`; }).join("") : `<p class="pad muted">Subjects for ${esc(e)} are coming soon.</p>`}`;
+}
+
+async function view(slug){
+  let s;
+  try { s = await subject(slug); } catch { $("#app").innerHTML = `<p class="pad">This subject could not be loaded. <a href="#home">Back</a></p>`; return; }
+  $("#app").innerHTML = `
+    <section class="shead">
+      <a href="#home" class="back">← ${esc(s.exam || "")} · ${esc(s.category || "Current Affairs")} · ${esc(s.subject || "")}</a>
+      <h1>${esc(s.subject ? s.subject + " · " + s.title : s.title)}</h1>
+      ${plink(s.category) && s.questions ? `<a class="pbtn" href="${esc(plink(s.category))}" target="_blank" rel="noopener">Full ${esc(s.subject)} course: lectures + ${s.questions.toLocaleString("en-IN")} questions ↗</a>` : (catOf(s) === DUAL() ? caBtn() : "")}
+      <div class="overall"><div class="ov-num"><b id="ovp">0%</b><span id="ovn"></span></div>${bar(0, true)}</div>
+      <div class="filters" role="group" aria-label="Show">
+        ${["all", "pending", "done"].map(f => `<button data-f="${f}" class="chip${filter === f ? " on" : ""}">${{ all: "All topics", pending: "Still to do", done: "Completed" }[f]}</button>`).join("")}
+      </div>
+    </section>
+    <div class="list">${s.topics.map(t => `
+      <label class="item topic-row" data-t="${esc(t.id)}"><span class="ck"><input type="checkbox" data-id="${esc(t.id)}"${done[slug]?.[t.id] ? " checked" : ""}>${BOX}</span><span class="it">${esc(t.title)}</span>${t.q ? (plink(s.category) ? `<a class="qn prac" href="${esc(plink(s.category))}" target="_blank" rel="noopener">Lectures + ${t.q} Qs ↗</a>` : `<span class="qn">${t.q} Qs</span>`) : lec(s.category)}</label>`).join("")}
+    </div>
+    <p class="empty muted pad" hidden></p>`;
+  paintProgress(slug);
+}
+
+function paintProgress(slug){
+  const s = subjects[slug]; if (!s || !$(".shead")) return;
+  const n = countDone(slug, s.topics), p = pct(n, s.topics.length);
+  $("#ovp").textContent = p + "%"; $("#ovn").textContent = ` ${n} of ${s.topics.length} topics done`;
+  setBar($(".overall .bar"), p);
+  let shown = 0;
+  for (const t of s.topics) {
+    const row = document.querySelector(`.topic-row[data-t="${t.id}"]`), d = !!done[slug]?.[t.id];
+    row.hidden = filter === "pending" ? d : filter === "done" ? !d : false;
+    if (!row.hidden) shown++;
+  }
+  const e = $(".empty"); e.hidden = shown > 0;
+  e.textContent = filter === "done" ? "Nothing completed yet. Tick a topic when you finish it." : "All topics done. Well done!";
+}
+function setBar(el, p){ el.firstElementChild.style.width = p + "%"; el.setAttribute("aria-valuenow", p); }
+
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 3500); }
+
+function route(keep){
+  const h = location.hash.slice(1);
+  const ex = examsList().find(e => e.toLowerCase() === h);
+  if (ex && ex !== dream.exam) { dream = { ...dream, exam: ex }; saveDream(); }
+  painter = null;
+  const v = h.match(/^v-([ms])-(.+)$/);
+  if (v) listView(v[1], v[2]); else if (h.startsWith("s-")) view(h.slice(2)); else home();
+  if (keep !== true) window.scrollTo(0, 0);
+}
+const cur = () => location.hash.startsWith("#s-") ? location.hash.slice(3) : null;
+function render(){ route(true); }
+
+// ---------- events ----------
+document.addEventListener("change", e => {
+  if (e.target.id === "exam") { dream = { ...dream, exam: e.target.value }; saveDream(); home(); return; }
+  const c = e.target.closest("input[data-id]"); if (c) setDone(c.dataset.s || cur(), c.dataset.id, c.checked);
+});
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.id === "in") return signIn();
+  if (t.id === "out") return signOut();
+  const jp = t.closest("[data-jump]"); if (jp) { e.preventDefault(); document.querySelector(jp.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
+  const vw = t.closest("[data-view]"); if (vw) { caView = vw.dataset.view; try { localStorage.setItem(VK, caView); } catch {} home(); return; }
+  const f = t.closest("[data-f]"); if (f) { filter = f.dataset.f; document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b === f)); painter ? painter() : paintProgress(cur()); return; }
+});
+window.addEventListener("hashchange", route);
+
+(async () => {
+  document.title = C.siteName || document.title; $("#brand").textContent = C.siteName || "Track"; if (C.homeUrl) { for (const el of document.querySelectorAll(".back,.back2")) el.href = C.homeUrl; $("#back").hidden = $("#foot").hidden = false; } if (C.telegramUrl) { $("#tg").href = C.telegramUrl; $("#tg").hidden = false; }
+  renderWho();
+  try { catalog = await getJSON("subjects/index.json"); } catch { catalog = []; }
+  route();
+  initFirebase();
+})();
+}

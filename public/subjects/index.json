@@ -1,0 +1,114 @@
+[
+ {
+  "slug": "upsc-vision-jan-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "January 2026",
+  "topics": 105,
+  "count": 105
+ },
+ {
+  "slug": "upsc-vision-feb-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "February 2026",
+  "topics": 89,
+  "count": 89
+ },
+ {
+  "slug": "upsc-vision-mar-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "March 2026",
+  "topics": 97,
+  "count": 97
+ },
+ {
+  "slug": "upsc-vision-apr-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "April 2026",
+  "topics": 104,
+  "count": 104
+ },
+ {
+  "slug": "upsc-vision-may-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "May 2026",
+  "topics": 135,
+  "count": 135
+ },
+ {
+  "slug": "upsc-vision-jun-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "June 2026",
+  "topics": 110,
+  "count": 110
+ },
+ {
+  "slug": "upsc-vision-jul-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "July 2026",
+  "topics": 93,
+  "count": 93
+ },
+ {
+  "slug": "upsc-vision-aug-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "August 2026",
+  "topics": 82,
+  "count": 82
+ },
+ {
+  "slug": "upsc-vision-sep-26",
+  "exam": "UPSC",
+  "category": "Current Affairs",
+  "subject": "Vision monthly",
+  "source": "Vision",
+  "title": "September 2026",
+  "topics": 87,
+  "count": 87
+ },
+ {
+  "slug": "upsc-history-modern-history",
+  "exam": "UPSC",
+  "category": "History",
+  "subject": "Modern History",
+  "source": "",
+  "title": "All chapters",
+  "count": 55,
+  "questions": 2637,
+  "topics": 55
+ },
+ {
+  "slug": "upsc-history-medieval-history",
+  "exam": "UPSC",
+  "category": "History",
+  "subject": "Medieval History",
+  "source": "",
+  "title": "All chapters",
+  "count": 25,
+  "questions": 916,
+  "topics": 25
+ }
+]
