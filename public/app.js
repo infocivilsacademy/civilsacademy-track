@@ -252,9 +252,17 @@ function heatHTML(){
     <label class="tgt">Daily target <input id="tgt" type="number" min="1" max="100" value="${target}"> topics</label></header>
     <div class="filters" role="group" aria-label="Duration">${opts.map(o => `<button class="chip${o === n ? " on" : ""}" data-hd="${o}">${o === 1 ? "Today" : o + " days"}</button>`).join("")}
       <label class="chip cust">Custom <input id="hdc" type="number" min="1" max="365" placeholder="days" value="${opts.includes(n) ? "" : n}"></label></div>
-    <div class="hgrid${n <= 15 ? " big" : ""}">${cells}</div>
+    ${n > 30 ? monthBlocks(days, m) : `<div class="hgrid${n <= 15 ? " big" : ""}">${cells}</div>`}
     <div class="hkey"><span>Less</span><i class="hc l0"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><span>More</span></div>
     <p class="hsum"><b>${tot}</b> topics in ${n === 1 ? "today" : n + " days"} · target hit on <b>${hit}</b> of ${n} day${n === 1 ? "" : "s"} · current streak <b>${streak}</b> day${streak === 1 ? "" : "s"}</p></section>`;
+}
+function monthBlocks(days, m){
+  const g = {}; for (const d of days) { const k = d.getFullYear() * 12 + d.getMonth(); (g[k] = g[k] || []).push(d); }
+  return `<div class="hmonths">${Object.values(g).map(ds => { const tot = ds.reduce((x, d) => x + (m[dayKey(d)] || 0), 0), lead = (ds[0].getDay() + 6) % 7;
+    return `<div class="hmon"><div class="hmh"><b>${ds[0].toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</b><span>${tot} topics</span></div>
+      <div class="hwk">${["M", "T", "W", "T", "F", "S", "S"].map(x => `<span>${x}</span>`).join("")}</div>
+      <div class="hcal">${"<i></i>".repeat(lead)}${ds.map(d => { const c = m[dayKey(d)] || 0, r = target ? c / target : 0, lv = c === 0 ? 0 : r < .5 ? 1 : r < 1 ? 2 : r < 1.5 ? 3 : 4;
+        return `<i class="hc l${lv}" title="${d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}: ${c} topic${c === 1 ? "" : "s"}"></i>`; }).join("")}</div></div>`; }).join("")}</div>`;
 }
 function paintHeat(){ const h = $("#heat"); if (h) h.outerHTML = heatHTML(); }
 function saveTarget(v){ target = Math.max(1, Math.min(100, v | 0 || 1)); localStorage.setItem(TK, target);
