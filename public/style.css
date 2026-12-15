@@ -139,3 +139,24 @@ h3,h4{font-family:var(--hand)}
 .cbox button.primary{background:var(--ink);color:var(--paper)}
 @media (max-width:640px){.top .tg{font-size:.95rem}}
 @media (max-width:640px){.top .tg .lg{display:none}.top .back{font-size:.95rem}}
+/* study heatmap */
+.heat{margin:26px 0 8px;padding-top:16px;border-top:1.5px dashed var(--soft)}
+.heat header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px}
+.heat h3{font-family:var(--hand);font-size:1.7rem;margin:0;color:var(--ink)}
+.heat .tgt{font-family:var(--hand);font-size:1.15rem;color:var(--ink)}
+.heat input{font:inherit;width:3.6em;padding:2px 6px;border:1.5px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;background:transparent;color:var(--ink);text-align:center}
+.heat .filters{margin:10px 0 12px}
+.heat .cust input{width:3.4em;margin-left:4px;padding:0 4px;font-size:.95em}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:4px;max-width:760px}
+.hgrid.big{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.hc{display:block;aspect-ratio:1;border:1.3px solid var(--ink);border-radius:4px 7px 5px 6px;background:transparent;font-style:normal}
+.hgrid.big .hc{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:auto;padding:8px 2px;font-family:var(--hand)}
+.hgrid.big .hc b{font-size:1.4rem;line-height:1}.hgrid.big .hc small{font-size:.8rem;opacity:.8}
+.hc.l1{background:color-mix(in srgb,var(--gold) 25%,transparent)}
+.hc.l2{background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.hc.l3{background:var(--pen);color:var(--paper)}
+.hc.l4{background:var(--ink);color:var(--paper)}
+.hkey{display:flex;align-items:center;gap:4px;margin:10px 0 4px;font-family:var(--hand);color:var(--soft);font-size:1rem}
+.hkey .hc{width:14px;height:14px}
+.hsum{font-family:var(--hand);font-size:1.15rem;color:var(--ink);margin:6px 0 0}
+.heat .filters .chip{padding:2px 10px;font-size:.95rem}@media (max-width:640px){.heat .filters{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:6px}.heat .filters .chip{flex:0 0 auto}}

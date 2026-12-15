@@ -41,6 +41,7 @@ async function onUser(u){
     done = merged; lsSave();
     await F.setDoc(ref, done);
     const us = await F.getDoc(F.doc(db, "users", u.uid));
+    if (us.exists() && us.data().target) { target = +us.data().target; localStorage.setItem(TK, target); }
     if (C.askContact && !(us.exists() && us.data().optionalContact) && !localStorage.getItem("learn-contact-skip-" + u.uid)) askContact(u);
     F.setDoc(F.doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", dream, lastSeen: F.serverTimestamp() }, { merge: true });
   } catch (e) { console.warn(e); toast("Could not load saved progress. Showing this device's copy."); }
@@ -73,6 +74,7 @@ async function setDone(slug, id, on){
   done[slug] = done[slug] || {};
   if (on) done[slug][id] = Date.now(); else delete done[slug][id];
   lsSave(); painter ? painter() : paintProgress(slug);
+  paintHeat();
   if (fb && user) {
     try { await fb.F.updateDoc(fb.F.doc(fb.db, "progress", user.uid), { [`${slug}.${id}`]: on ? Date.now() : fb.F.deleteField() }); }
     catch { try { await fb.F.setDoc(fb.F.doc(fb.db, "progress", user.uid), done); } catch { toast("Not saved online. Check your connection."); } }
@@ -231,6 +233,33 @@ function subNav(list, tops){
   if (!items.length) return "";
   return `<nav class="subnav" aria-label="All subjects"><span class="snl">All subjects</span><div class="snr">${items.map(([n, h, p, cat, j]) => `<a class="chip sn" href="${h}"${j ? " data-jump" : ""} title="${esc(cat)}">${esc(n)} <i>${p}%</i></a>`).join("")}</div></nav>`;
 }
+
+/* ---------- study heatmap: ticks per day vs the student's own daily target ---------- */
+const TK = "learn-target-v1", HK = "learn-heatdays-v1";
+let target = +localStorage.getItem(TK) || 5, heatDays = +localStorage.getItem(HK) || 30;
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function perDay(){ const m = {}; for (const s in done) for (const id in done[s]) { const t = done[s][id]; if (typeof t === "number" && t > 1e12) { const k = dayKey(t); m[k] = (m[k] || 0) + 1; } } return m; }
+function heatHTML(){
+  const m = perDay(), n = Math.max(1, Math.min(365, heatDays | 0)), today = new Date(); today.setHours(12, 0, 0, 0);
+  const days = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); days.push(d); }
+  let tot = 0, hit = 0, streak = 0;
+  const cells = days.map(d => { const c = m[dayKey(d)] || 0, r = target ? c / target : 0; tot += c; if (c >= target) hit++;
+    const lv = c === 0 ? 0 : r < .5 ? 1 : r < 1 ? 2 : r < 1.5 ? 3 : 4;
+    return `<i class="hc l${lv}" title="${d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}: ${c} topic${c === 1 ? "" : "s"}">${n <= 15 ? `<b>${c}</b><small>${d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</small>` : ""}</i>`; }).join("");
+  for (let i = days.length - 1; i >= 0; i--) { if ((m[dayKey(days[i])] || 0) >= target) streak++; else if (i < days.length - 1 || (m[dayKey(days[i])] || 0) > 0) break; }
+  const opts = [1, 3, 7, 10, 15, 30, 45, 90];
+  return `<section class="heat" id="heat"><header><h3>Your study heatmap</h3>
+    <label class="tgt">Daily target <input id="tgt" type="number" min="1" max="100" value="${target}"> topics</label></header>
+    <div class="filters" role="group" aria-label="Duration">${opts.map(o => `<button class="chip${o === n ? " on" : ""}" data-hd="${o}">${o === 1 ? "Today" : o + " days"}</button>`).join("")}
+      <label class="chip cust">Custom <input id="hdc" type="number" min="1" max="365" placeholder="days" value="${opts.includes(n) ? "" : n}"></label></div>
+    <div class="hgrid${n <= 15 ? " big" : ""}">${cells}</div>
+    <div class="hkey"><span>Less</span><i class="hc l0"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><span>More</span></div>
+    <p class="hsum"><b>${tot}</b> topics in ${n === 1 ? "today" : n + " days"} · target hit on <b>${hit}</b> of ${n} day${n === 1 ? "" : "s"} · current streak <b>${streak}</b> day${streak === 1 ? "" : "s"}</p></section>`;
+}
+function paintHeat(){ const h = $("#heat"); if (h) h.outerHTML = heatHTML(); }
+function saveTarget(v){ target = Math.max(1, Math.min(100, v | 0 || 1)); localStorage.setItem(TK, target);
+  if (fb && user) fb.F.setDoc(fb.F.doc(fb.db, "users", user.uid), { target }, { merge: true }).catch(() => {}); paintHeat(); }
+
 async function home(){
   const e = dream.exam, list = byExam(e), dualTops = await topicsOf(list.filter(c => catOf(c) === DUAL())), r = roll(list), goal = (C.goals || {})[e], full = ((C.examDates || {})[e] || {}).label || `${e} Prelims`;
   $("#app").innerHTML = `
@@ -254,6 +283,7 @@ async function home(){
         <div><b>${r.d}</b><span>topics done</span></div>
       </div>
       ${timelineHTML(e, r.p, r.t - r.d)}
+      ${heatHTML()}
       <p class="note">${r.t ? "New current affairs topics are added every month until the exam. Keep ticking to keep moving." : `The ${esc(e)} syllabus is being added. Check back soon.`}</p>
     </section>
     <h2 class="group">Prelims syllabus</h2>
@@ -326,11 +356,14 @@ function render(){ route(true); }
 
 // ---------- events ----------
 document.addEventListener("change", e => {
+  if (e.target.id === "tgt") return saveTarget(+e.target.value);
+  if (e.target.id === "hdc") { const v = +e.target.value; if (v >= 1) { heatDays = Math.min(365, v | 0); localStorage.setItem(HK, heatDays); paintHeat(); } return; }
   if (e.target.id === "exam") { dream = { ...dream, exam: e.target.value }; saveDream(); home(); return; }
   const c = e.target.closest("input[data-id]"); if (c) setDone(c.dataset.s || cur(), c.dataset.id, c.checked);
 });
 document.addEventListener("click", e => {
   const t = e.target;
+  const hd = t.closest("[data-hd]"); if (hd) { heatDays = +hd.dataset.hd; localStorage.setItem(HK, heatDays); paintHeat(); return; }
   if (t.id === "in") return signIn();
   if (t.id === "out") return signOut();
   const jp = t.closest("[data-jump]"); if (jp) { e.preventDefault(); document.querySelector(jp.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
