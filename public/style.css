@@ -179,3 +179,5 @@ h3,h4{font-family:var(--hand)}
 .rev .tp{font-family:var(--hand);font-size:1.15rem;color:var(--pen)}
 .rev .rnote{margin:4px 0 10px;font-size:.9rem}
 .rsub{display:block;font-size:.78rem;color:var(--soft)}
+.chip.sn.soon{opacity:.5;border-style:dashed;cursor:default}
+.chip.sn.soon i{font-style:italic}

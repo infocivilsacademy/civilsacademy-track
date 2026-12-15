@@ -231,7 +231,10 @@ function subNav(list, tops){
   const items = [];
   const ca = list.filter(c => catOf(c) === DUAL()); if (ca.length) items.push([DUAL(), "#cat-" + slugify(DUAL()), roll(ca).p, DUAL(), 1]);
   for (const c of list.filter(c => catOf(c) !== DUAL())) { const r = roll([c]); items.push([c.subject || c.title, `#s-${c.slug}`, r.p, catOf(c)]); }
-  if (!items.length) return "";
+  const order = C.prelimsSubjects || [], have = new Map(items.map(i => [i[0], i]));
+  const all = [...order.map(n => have.get(n) || [n, "", null, "Coming soon"]), ...items.filter(i => !order.includes(i[0]))];
+  if (!all.length) return "";
+  return `<nav class="subnav" aria-label="All subjects"><span class="snl">All UPSC Prelims subjects</span><div class="snr">${all.map(([n, h, p, cat, j]) => p === null ? `<span class="chip sn soon" title="Coming soon">${esc(n)} <i>soon</i></span>` : `<a class="chip sn" href="${h}"${j ? " data-jump" : ""} title="${esc(cat)}">${esc(n)} <i>${p}%</i></a>`).join("")}</div></nav>`;
   return `<nav class="subnav" aria-label="All subjects"><span class="snl">All subjects</span><div class="snr">${items.map(([n, h, p, cat, j]) => `<a class="chip sn" href="${h}"${j ? " data-jump" : ""} title="${esc(cat)}">${esc(n)} <i>${p}%</i></a>`).join("")}</div></nav>`;
 }
 
