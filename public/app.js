@@ -42,6 +42,7 @@ async function onUser(u){
     await F.setDoc(ref, done);
     const us = await F.getDoc(F.doc(db, "users", u.uid));
     if (us.exists() && us.data().target) { target = +us.data().target; localStorage.setItem(TK, target); }
+    if (us.exists() && us.data().revTarget) { revTarget = +us.data().revTarget; localStorage.setItem(RK, revTarget); }
     if (C.askContact && !(us.exists() && us.data().optionalContact) && !localStorage.getItem("learn-contact-skip-" + u.uid)) askContact(u);
     F.setDoc(F.doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", dream, lastSeen: F.serverTimestamp() }, { merge: true });
   } catch (e) { console.warn(e); toast("Could not load saved progress. Showing this device's copy."); }
@@ -74,7 +75,7 @@ async function setDone(slug, id, on){
   done[slug] = done[slug] || {};
   if (on) done[slug][id] = Date.now(); else delete done[slug][id];
   lsSave(); painter ? painter() : paintProgress(slug);
-  paintHeat();
+  paintHeat(); paintRev();
   if (fb && user) {
     try { await fb.F.updateDoc(fb.F.doc(fb.db, "progress", user.uid), { [`${slug}.${id}`]: on ? Date.now() : fb.F.deleteField() }); }
     catch { try { await fb.F.setDoc(fb.F.doc(fb.db, "progress", user.uid), done); } catch { toast("Not saved online. Check your connection."); } }
@@ -236,11 +237,34 @@ function subNav(list, tops){
 
 /* ---------- study heatmap: ticks per day vs the student's own daily target ---------- */
 const TK = "learn-target-v1", HK = "learn-heatdays-v1";
-let target = +localStorage.getItem(TK) || 5, heatDays = +localStorage.getItem(HK) || 30;
+let target = +localStorage.getItem(TK) || 5; window.__studyT = () => target; let heatDays = +localStorage.getItem(HK) || 30;
+/* spaced repetition: revise a ticked topic 1, 3, 7, 21 and 45 days after it was first studied */
+const RK = "learn-revtarget-v1", GAPS = [1, 3, 7, 21, 45], DAY = 864e5;
+let revTarget = +localStorage.getItem(RK) || 10, heatMode = localStorage.getItem("learn-heatmode-v1") || "study";
+const revOf = (slug, id) => ((done._rev || {})[slug + "__" + id] || []);
+const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
+function dueList(){ const out = [], today = dayStart(Date.now());
+  for (const s in done) if (s[0] !== "_") for (const id in done[s]) { const t = done[s][id]; if (typeof t !== "number") continue;
+    const r = revOf(s, id); if (r.length >= GAPS.length) continue;
+    const due = dayStart(t) + GAPS[r.length] * DAY; if (due <= today && !(r.length && dayStart(r[r.length - 1]) === today)) out.push({ slug: s, id, stage: r.length, late: Math.round((today - due) / DAY) }); }
+  return out.sort((a, b) => b.late - a.late); }
+function revPerDay(){ const m = {}; for (const k in (done._rev || {})) for (const t of done._rev[k]) { const d = dayKey(t); m[d] = (m[d] || 0) + 1; } return m; }
+async function markRevised(slug, id){ const k = slug + "__" + id; done._rev = done._rev || {}; const arr = [...(done._rev[k] || []), Date.now()]; done._rev[k] = arr; lsSave();
+  if (fb && user) { try { await fb.F.updateDoc(fb.F.doc(fb.db, "progress", user.uid), { ["_rev." + k]: arr }); } catch { try { await fb.F.setDoc(fb.F.doc(fb.db, "progress", user.uid), done); } catch { toast("Not saved online. Check your connection."); } } } }
+let allTops = [];
+function revHTML(){ const due = dueList(), name = {}; for (const x of allTops) name[x.slug + "__" + x.id] = x;
+  const items = due.filter(d => name[d.slug + "__" + d.id]); const doneToday = revPerDay()[dayKey(Date.now())] || 0;
+  return `<section class="rev" id="rev"><header><h3>Revise today</h3><span class="tp">${doneToday}/${revTarget} revised</span></header>
+    <p class="muted rnote">Spaced repetition: each topic you tick comes back for revision after 1, 3, 7, 21 and 45 days.</p>
+    ${items.length ? `<div class="list">${items.slice(0, 40).map(d => { const x = name[d.slug + "__" + d.id];
+      return `<label class="item topic-row"><span class="ck"><input type="checkbox" data-rv="${esc(d.slug)}" data-rid="${esc(d.id)}">${BOX}</span><span class="it">${esc(x.title)} <small class="rsub">${esc(x.subject)} · revision ${d.stage + 1} of ${GAPS.length}${d.late ? ` · ${d.late} day${d.late > 1 ? "s" : ""} late` : ""}</small></span></label>`; }).join("")}</div>${items.length > 40 ? `<p class="muted">+${items.length - 40} more after these</p>` : ""}`
+      : `<p class="muted">Nothing due today. Topics you tick today come back tomorrow.</p>`}</section>`; }
+function paintRev(){ const r = $("#rev"); if (r) r.outerHTML = revHTML(); }
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-function perDay(){ const m = {}; for (const s in done) for (const id in done[s]) { const t = done[s][id]; if (typeof t === "number" && t > 1e12) { const k = dayKey(t); m[k] = (m[k] || 0) + 1; } } return m; }
+function perDay(){ if (heatMode === "rev") return revPerDay(); const m = {}; for (const s in done) if (s[0] !== "_") for (const id in done[s]) { const t = done[s][id]; if (typeof t === "number" && t > 1e12) { const k = dayKey(t); m[k] = (m[k] || 0) + 1; } } return m; }
 function heatHTML(){
-  const m = perDay(), n = Math.max(1, Math.min(365, heatDays | 0)), today = new Date(); today.setHours(12, 0, 0, 0);
+  const target = heatMode === "rev" ? revTarget : window.__studyT(),
+  m = perDay(), n = Math.max(1, Math.min(365, heatDays | 0)), today = new Date(); today.setHours(12, 0, 0, 0);
   const days = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); days.push(d); }
   let tot = 0, hit = 0, streak = 0;
   const cells = days.map(d => { const c = m[dayKey(d)] || 0, r = target ? c / target : 0; tot += c; if (c >= target) hit++;
@@ -249,14 +273,17 @@ function heatHTML(){
   for (let i = days.length - 1; i >= 0; i--) { if ((m[dayKey(days[i])] || 0) >= target) streak++; else if (i < days.length - 1 || (m[dayKey(days[i])] || 0) > 0) break; }
   const opts = [1, 3, 7, 10, 15, 30, 45, 90];
   return `<section class="heat" id="heat"><header><h3>Your study heatmap</h3>
-    <label class="tgt">Daily target <input id="tgt" type="number" min="1" max="100" value="${target}"> topics</label></header>
+    <div class="tgts"><label class="tgt">Study target <input id="tgt" type="number" min="1" max="100" value="${target}">/day</label>
+      <label class="tgt">Revision target <input id="rtgt" type="number" min="1" max="200" value="${revTarget}">/day</label></div></header>
+    <div class="filters modes" role="group" aria-label="Show">${[["study", "New study"], ["rev", "Revision"]].map(([k, n]) => `<button class="chip${heatMode === k ? " on" : ""}" data-hm="${k}">${n}</button>`).join("")}</div>
     <div class="filters" role="group" aria-label="Duration">${opts.map(o => `<button class="chip${o === n ? " on" : ""}" data-hd="${o}">${o === 1 ? "Today" : o + " days"}</button>`).join("")}
       <label class="chip cust">Custom <input id="hdc" type="number" min="1" max="365" placeholder="days" value="${opts.includes(n) ? "" : n}"></label></div>
     ${n > 30 ? monthBlocks(days, m) : `<div class="hgrid${n <= 15 ? " big" : ""}">${cells}</div>`}
     <div class="hkey"><span>Less</span><i class="hc l0"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><span>More</span></div>
-    <p class="hsum"><b>${tot}</b> topics in ${n === 1 ? "today" : n + " days"} · target hit on <b>${hit}</b> of ${n} day${n === 1 ? "" : "s"} · current streak <b>${streak}</b> day${streak === 1 ? "" : "s"}</p></section>`;
+    <p class="hsum"><b>${tot}</b> ${heatMode === "rev" ? "revisions" : "topics"} in ${n === 1 ? "today" : n + " days"} · target hit on <b>${hit}</b> of ${n} day${n === 1 ? "" : "s"} · current streak <b>${streak}</b> day${streak === 1 ? "" : "s"}</p></section>`;
 }
 function monthBlocks(days, m){
+  const target = heatMode === "rev" ? revTarget : window.__studyT();
   const g = {}; for (const d of days) { const k = d.getFullYear() * 12 + d.getMonth(); (g[k] = g[k] || []).push(d); }
   return `<div class="hmonths">${Object.values(g).map(ds => { const tot = ds.reduce((x, d) => x + (m[dayKey(d)] || 0), 0), lead = (ds[0].getDay() + 6) % 7;
     return `<div class="hmon"><div class="hmh"><b>${ds[0].toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</b><span>${tot} topics</span></div>
@@ -269,7 +296,7 @@ function saveTarget(v){ target = Math.max(1, Math.min(100, v | 0 || 1)); localSt
   if (fb && user) fb.F.setDoc(fb.F.doc(fb.db, "users", user.uid), { target }, { merge: true }).catch(() => {}); paintHeat(); }
 
 async function home(){
-  const e = dream.exam, list = byExam(e), dualTops = await topicsOf(list.filter(c => catOf(c) === DUAL())), r = roll(list), goal = (C.goals || {})[e], full = ((C.examDates || {})[e] || {}).label || `${e} Prelims`;
+  const e = dream.exam, list = byExam(e), dualTops = await topicsOf(list.filter(c => catOf(c) === DUAL())), _all = (allTops = await topicsOf(list)), r = roll(list), goal = (C.goals || {})[e], full = ((C.examDates || {})[e] || {}).label || `${e} Prelims`;
   $("#app").innerHTML = `
     ${subNav(list, dualTops)}
     <section class="journey${r.p >= 100 ? " arrived" : ""}">
@@ -292,6 +319,7 @@ async function home(){
       </div>
       ${timelineHTML(e, r.p, r.t - r.d)}
       ${heatHTML()}
+      ${revHTML()}
       <p class="note">${r.t ? "New current affairs topics are added every month until the exam. Keep ticking to keep moving." : `The ${esc(e)} syllabus is being added. Check back soon.`}</p>
     </section>
     <h2 class="group">Prelims syllabus</h2>
@@ -365,12 +393,15 @@ function render(){ route(true); }
 // ---------- events ----------
 document.addEventListener("change", e => {
   if (e.target.id === "tgt") return saveTarget(+e.target.value);
+  if (e.target.id === "rtgt") { revTarget = Math.max(1, Math.min(200, +e.target.value | 0 || 1)); localStorage.setItem(RK, revTarget); if (fb && user) fb.F.setDoc(fb.F.doc(fb.db, "users", user.uid), { revTarget }, { merge: true }).catch(() => {}); paintHeat(); paintRev(); return; }
+  const rv = e.target.closest("input[data-rv]"); if (rv) { markRevised(rv.dataset.rv, rv.dataset.rid).then(() => { paintRev(); paintHeat(); }); toast("Revised. Next revision is scheduled."); return; }
   if (e.target.id === "hdc") { const v = +e.target.value; if (v >= 1) { heatDays = Math.min(365, v | 0); localStorage.setItem(HK, heatDays); paintHeat(); } return; }
   if (e.target.id === "exam") { dream = { ...dream, exam: e.target.value }; saveDream(); home(); return; }
   const c = e.target.closest("input[data-id]"); if (c) setDone(c.dataset.s || cur(), c.dataset.id, c.checked);
 });
 document.addEventListener("click", e => {
   const t = e.target;
+  const hm = t.closest("[data-hm]"); if (hm) { heatMode = hm.dataset.hm; localStorage.setItem("learn-heatmode-v1", heatMode); paintHeat(); return; }
   const hd = t.closest("[data-hd]"); if (hd) { heatDays = +hd.dataset.hd; localStorage.setItem(HK, heatDays); paintHeat(); return; }
   if (t.id === "in") return signIn();
   if (t.id === "out") return signOut();

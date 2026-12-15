@@ -170,3 +170,12 @@ h3,h4{font-family:var(--hand)}
 @media (max-width:640px){.hmonths{gap:14px}.hmon{width:calc(50% - 7px)}}
 @media (max-width:640px){.hmonths{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hmon{width:auto;min-width:0}.hwk,.hcal{gap:2px}.hmh b{font-size:1rem}}
 .hwk,.hcal{grid-template-columns:repeat(7,minmax(0,1fr))}@media (max-width:640px){.hmonths{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hmh{flex-wrap:wrap}}
+/* two target slots + revision list */
+.heat .tgts{display:flex;flex-wrap:wrap;gap:6px 18px}
+.heat .modes{margin:8px 0 0}
+.rev{margin:22px 0 8px;padding-top:14px;border-top:1.5px dashed var(--soft)}
+.rev header{display:flex;justify-content:space-between;align-items:baseline}
+.rev h3{font-family:var(--hand);font-size:1.7rem;margin:0;color:var(--ink)}
+.rev .tp{font-family:var(--hand);font-size:1.15rem;color:var(--pen)}
+.rev .rnote{margin:4px 0 10px;font-size:.9rem}
+.rsub{display:block;font-size:.78rem;color:var(--soft)}
