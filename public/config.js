@@ -24,7 +24,7 @@ window.LEARN_CONFIG = {
   requireLogin: true,                      // ticking a box asks for Google sign-in first
   firebase: {
     apiKey: "AIzaSyBYatWSUc3JVg4jUcxM_isvla3BY8C_C0E",
-    authDomain: "civilsacademy-track.firebaseapp.com",
+    authDomain: location.hostname === "track.civilsacademy.com" ? "track.civilsacademy.com" : "civilsacademy-track.firebaseapp.com",
     projectId: "civilsacademy-track",
     appId: "1:89222424204:web:0fc69b7eee91e0fc02bda9"
   }
