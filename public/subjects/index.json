@@ -121,5 +121,16 @@
   "count": 11,
   "questions": 1207,
   "topics": 11
+ },
+ {
+  "slug": "upsc-polity-polity",
+  "exam": "UPSC",
+  "category": "Polity",
+  "subject": "Polity",
+  "source": "",
+  "title": "All chapters",
+  "count": 42,
+  "questions": 0,
+  "topics": 42
  }
 ]
