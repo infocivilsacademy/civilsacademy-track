@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAF Interview Analyser · Civils Academy Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="daf.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Civils Academy Tracker</a>
+  <a class="back" href="./">← Back to tracker</a>
+  <div id="who" class="who"></div>
+</header>
+<main id="app" class="daf">
+  <p class="lead">UPSC Personality Test</p>
+  <h1><span class="underline">DAF Interview Analyser</span></h1>
+  <p class="intro">Fill in your DAF the way you filled it for UPSC. The board asks most of its questions from these lines. You get the questions they are likely to ask, section by section, with an answer outline and the follow-ups to expect.</p>
+
+  <form id="f" class="dform" autocomplete="off">
+    <fieldset><legend>About you</legend>
+      <label>Home state<input name="state" placeholder="e.g. Bihar"></label>
+      <label>Home district / town<input name="district" placeholder="e.g. Gaya"></label>
+      <label>Where you grew up (if different)<input name="grewUp" placeholder="e.g. Patna, Delhi"></label>
+      <label>Languages you speak / interview medium<input name="lang" placeholder="e.g. Hindi, English, Magahi; interview in Hindi"></label>
+    </fieldset>
+    <fieldset><legend>Education</legend>
+      <label>Schooling (school, board, place)<input name="school" placeholder="e.g. Kendriya Vidyalaya, CBSE, Gaya"></label>
+      <label>Graduation (degree, subject, college, year)<input name="grad" placeholder="e.g. B.Tech Civil, NIT Patna, 2021"></label>
+      <label>Post-graduation / other degrees<input name="pg" placeholder="optional"></label>
+      <label>Optional subject<input name="optional" placeholder="e.g. Geography"></label>
+    </fieldset>
+    <fieldset><legend>Work and life</legend>
+      <label>Work experience (role, organisation, years)<textarea name="work" rows="2" placeholder="e.g. Site engineer, L&amp;T, 2 years; left in 2023 to prepare"></textarea></label>
+      <label>Hobbies and interests<textarea name="hobbies" rows="2" placeholder="e.g. Reading Hindi poetry, chess, bird watching"></textarea></label>
+      <label>Achievements, positions held, sports, NCC/NSS<textarea name="achieve" rows="2" placeholder="e.g. College cricket captain, NSS volunteer in flood relief 2019"></textarea></label>
+      <label>Service preferences (in order)<input name="services" placeholder="e.g. IAS, IPS, IFS, IRS (IT)"></label>
+      <label>Cadre / zone preferences<input name="cadre" placeholder="optional"></label>
+      <label>Attempts, gap years, anything else on your DAF<textarea name="other" rows="2" placeholder="e.g. 3rd attempt; father is a farmer; gap year 2022"></textarea></label>
+    </fieldset>
+    <details class="paste"><summary>Or paste your whole DAF text instead</summary>
+      <textarea name="paste" rows="7" placeholder="Paste the text of your DAF here. Leave out roll number, phone, address and ID numbers."></textarea>
+    </details>
+    <p class="dnote">Do not enter phone numbers, roll number, full address or ID numbers. They are not needed.</p>
+    <div class="go"><button class="primary" id="run">Find my likely questions</button><span id="left" class="muted"></span></div>
+  </form>
+
+  <section id="result" aria-live="polite"></section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="daf.js"></script>
+</body>
+</html>

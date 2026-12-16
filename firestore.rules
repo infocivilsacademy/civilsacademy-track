@@ -4,5 +4,19 @@ service cloud.firestore {
     // each student can read and write only their own progress and profile
     match /progress/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }
     match /users/{uid}    { allow read, write: if request.auth != null && request.auth.uid == uid; }
+    // DAF interview analyser: the student's saved DAF and last result
+    match /daf/{uid}      { allow read, write: if request.auth != null && request.auth.uid == uid; }
+    // DAF analyser daily counter (India day). Only +1 on today's count is allowed, never a reset or delete,
+    // so the daily limit holds even though the student's own sign-in writes it.
+    match /dafUsage/{uid} {
+      function today() { return math.floor((request.time.toMillis() + 19800000) / 86400000); }
+      function shape() { return request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['day', 'n']) && request.resource.data.day == today(); }
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if shape() && request.resource.data.n == 1;
+      allow update: if shape() && (
+        (resource.data.day == today() && request.resource.data.n == resource.data.n + 1)
+        || (resource.data.day < today() && request.resource.data.n == 1));
+    }
   }
 }
