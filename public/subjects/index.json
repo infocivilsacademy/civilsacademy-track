@@ -110,5 +110,16 @@
   "count": 25,
   "questions": 916,
   "topics": 25
+ },
+ {
+  "slug": "upsc-environment-environment-ecology",
+  "exam": "UPSC",
+  "category": "Environment",
+  "subject": "Environment & Ecology",
+  "source": "",
+  "title": "All chapters",
+  "count": 11,
+  "questions": 1207,
+  "topics": 11
  }
 ]
