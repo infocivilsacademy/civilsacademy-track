@@ -1,0 +1,45 @@
+/* DAF interview analyser: same handwritten notebook look as the tracker */
+.daf{max-width:900px}
+.daf .lead{font:700 26px/1 var(--hand);color:var(--soft);margin:0}
+.daf .intro{max-width:680px;margin:8px 0 22px}
+.dform{display:grid;gap:18px}
+.dform fieldset{border:1.6px solid var(--line);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:12px 20px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 22px}
+.dform legend{font:700 26px var(--hand);padding:0 8px;color:var(--ink)}
+.dform label{display:grid;gap:4px;font-size:15px;color:var(--soft)}
+.dform input,.dform textarea{font:400 17px/1.45 var(--body);color:var(--ink);background:transparent;border:0;border-bottom:1.6px solid var(--ink);padding:4px 2px;resize:vertical}
+.dform textarea{border:1.6px solid var(--line);border-radius:8px;padding:6px 8px}
+.dform input::placeholder,.dform textarea::placeholder{color:var(--soft);opacity:.6}
+.dform input:focus,.dform textarea:focus{outline:none;border-color:var(--pen)}
+.paste summary{cursor:pointer;font:700 21px var(--hand);color:var(--pen)}
+.paste textarea{width:100%;margin-top:8px;font:400 16px/1.45 var(--body);color:var(--ink);background:transparent;border:1.6px solid var(--line);border-radius:8px;padding:8px}
+.dnote{margin:0;font-size:14px;color:#b4532e}
+.go{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.go button{font-size:19px}.go button:disabled{opacity:.5;cursor:wait}
+#result{margin-top:30px;scroll-margin-top:80px}
+.working{display:grid;gap:4px;padding:22px;border:1.6px dashed var(--gold);border-radius:12px}
+.working b{font:700 26px var(--hand)}
+.working span{color:var(--soft)}
+.err{color:#b4532e;font-size:18px}
+.rhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rhead h2{font:700 44px/1 var(--hand);margin:0}
+.rhead .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.rhead .acts button{min-height:38px;font-size:15px}
+.how{color:var(--pen);font:700 20px var(--hand);margin:6px 0 14px}
+.profile{border:1.8px solid var(--ink);padding:10px 22px 14px;margin-bottom:22px;background:light-dark(rgba(168,130,63,.07),rgba(210,174,106,.07))}
+.profile h3,.sec h3{font-size:26px;margin:8px 0 4px}
+.profile p{margin:0 0 6px}
+.sec{margin:26px 0}
+.qa{border-bottom:1.5px dashed var(--line);padding:10px 0}
+.qa summary{cursor:pointer;font-weight:400;list-style:none;padding-left:4px}
+.qa summary::-webkit-details-marker{display:none}
+.qa[open] summary{color:var(--pen)}
+.dqn{font:700 21px var(--hand);color:var(--gold);margin-right:4px}
+.qa .why{color:var(--soft);font-size:16px;margin:6px 0 0 28px}
+.qa h4{font-size:20px;margin:8px 0 0 28px}
+.qa ul{margin:2px 0 0 28px;padding-left:20px}
+.qa .fu li{color:var(--pen)}
+@media print{
+  .top,.dform,.intro,.rhead .acts,.how,.toast{display:none!important}
+  body,main{background:#fff!important;box-shadow:none!important}
+  .qa summary{color:#000!important}
+}
