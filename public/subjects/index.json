@@ -154,5 +154,27 @@
   "count": 19,
   "questions": 0,
   "topics": 19
+ },
+ {
+  "slug": "upsc-geography-indian-geography",
+  "exam": "UPSC",
+  "category": "Geography",
+  "subject": "Indian Geography",
+  "source": "",
+  "title": "All chapters",
+  "count": 53,
+  "questions": 0,
+  "topics": 53
+ },
+ {
+  "slug": "upsc-geography-world-geography",
+  "exam": "UPSC",
+  "category": "Geography",
+  "subject": "World Geography",
+  "source": "",
+  "title": "All chapters",
+  "count": 61,
+  "questions": 0,
+  "topics": 61
  }
 ]
