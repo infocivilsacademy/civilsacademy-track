@@ -134,6 +134,17 @@
   "topics": 42
  },
  {
+  "slug": "upsc-history-ancient-history",
+  "exam": "UPSC",
+  "category": "History",
+  "subject": "Ancient History",
+  "source": "",
+  "title": "All chapters",
+  "count": 15,
+  "questions": 1311,
+  "topics": 15
+ },
+ {
   "slug": "upsc-economy-economy",
   "exam": "UPSC",
   "category": "Economy",
