@@ -132,5 +132,16 @@
   "count": 42,
   "questions": 0,
   "topics": 42
+ },
+ {
+  "slug": "upsc-history-ancient-history",
+  "exam": "UPSC",
+  "category": "History",
+  "subject": "Ancient History",
+  "source": "",
+  "title": "All chapters",
+  "count": 15,
+  "questions": 1311,
+  "topics": 15
  }
 ]
