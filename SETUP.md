@@ -31,7 +31,7 @@ Works for PDFs in the same Civils Academy layout (topic title > Why in the news 
 
 ### Subject-wise sources (e.g. Sarrthi IAS)
 PDFs that cover one subject over several months appear only under "Subject wise", where students pick Vision IAS, Sarrthi IAS or Combined.
-Combined = all Vision topics + "Additional topics from Sarrthi IAS" (those Vision does not have). Mark a shared topic with `"vision": "aug-26: <Vision title>"`.
+Combined = all Vision topics + "Additional topics from Sarrthi IAS" (those Vision does not have). Mark every topic Vision covers in any month (search the full magazines, not only titles) with `"vision": "aug-26: <Vision title>"`, or a list for several months; it then shows `[Vision - August]` and leaves the additional list.
 Add the subject or issue to `tools/data/sarrthi.json`, then run:
 ```
 python tools/import_subjectwise.py tools/data/sarrthi.json --source "Sarrthi IAS"

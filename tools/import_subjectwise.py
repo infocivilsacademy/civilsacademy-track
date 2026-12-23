@@ -5,13 +5,15 @@ It appears only in the "Subject wise" view, where students choose Vision IAS / t
 Usage: python tools/import_subjectwise.py tools/data/sarrthi.json --source "Sarrthi IAS" [--exam UPSC]
 
 Input: {"<Subject>": {"<Issue, e.g. July & August 2026>": ["topic", {"title": "topic", "vision": "aug-26: Vision title"}, ...]}}
-"vision" marks a topic that Vision IAS already has: it shares Vision's checkbox, is left out of the additional topics in
-Combined and is not counted twice. Identical titles are linked by themselves; similar ones are printed for you to check.
+"vision" marks a topic that Vision IAS already covers in any month, even inside a wider article (search the magazine text, not
+only titles). Give a list when several months cover it. The site shows it as "[Vision - August]"; it shares the first one's
+checkbox, is left out of the additional topics in Combined and is not counted twice. Identical titles are linked by themselves;
+similar ones are printed for you to check.
 Subject names go through subject_map.json so they land on the same subject as Vision (Polity -> Polity & Governance).
 To add a subject or an issue, add it to that file and run the same command. Writes one entry per subject + issue.
 Re-running keeps students' ticks (ids hash the title; do not rename an issue or topic once it is live).
 """
-import argparse, difflib, glob, hashlib, json, os, re
+import argparse, datetime, difflib, glob, hashlib, json, os, re
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "subjects")
 slugify = lambda t: re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
@@ -32,18 +34,24 @@ for p in glob.glob(os.path.join(ROOT, f"{a.exam.lower()}-vision-*.json")):
         main[d["slug"].split("-vision-")[1], t["title"].lower()] = [d["slug"], t["id"]]
 
 
+def months(keys):
+    """Month names in calendar order, e.g. "February, August"."""
+    return ", ".join(m.strftime("%B") for m in sorted({datetime.datetime.strptime(k[0], "%b-%y") for k in keys}))
+
+
 def topic(t):
     title, ref = (t["title"].strip(), t.get("vision")) if isinstance(t, dict) else (t.strip(), None)
     out = {"id": hashlib.sha1(title.lower().encode()).hexdigest()[:10], "title": title}
     if ref:
-        key = tuple(x.strip().lower() for x in ref.split(":", 1))
-        if key not in main:
-            raise SystemExit(f"No Vision topic for: {ref}")
-        out["same"] = main[key]
+        keys = [tuple(x.strip().lower() for x in r.split(":", 1)) for r in ([ref] if isinstance(ref, str) else ref)]
+        for key in keys:
+            if key not in main:
+                raise SystemExit(f"No Vision topic for: {': '.join(key)}")
+        out["same"], out["in"] = main[keys[0]], months(keys)
     else:
-        same = next((v for (_, n), v in main.items() if n == title.lower()), None)
-        if same:
-            out["same"] = same
+        keys = [k for k in main if k[1] == title.lower()]
+        if keys:
+            out["same"], out["in"] = main[keys[0]], months(keys)
         else:
             near = [f"{m}: {n}" for m, n in main if difflib.SequenceMatcher(None, n, title.lower()).ratio() > 0.72]
             if near:
