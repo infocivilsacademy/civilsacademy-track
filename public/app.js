@@ -142,23 +142,31 @@ const VK = "learn-caview-v1";
 let caView = (() => { try { return localStorage.getItem(VK) || "month"; } catch { return "month"; } })();
 const slugify = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const monthOrd = t => { const m = String(t).toLowerCase().match(/([a-z]{3})[a-z]*\.?\s*'?(\d{2,4})?/); const i = m ? MONTHS.indexOf(m[1]) : -1; const y = m && m[2] ? +(m[2].length === 2 ? "20" + m[2] : m[2]) : 0; return i < 0 ? 999999 : y * 100 + i; };
+const monthOrd = t => { const m = String(t).toLowerCase().match(/([a-z]{3})[a-z]*\.?\s*'?(\d{2,4})?/); const i = m ? MONTHS.indexOf(m[1]) : -1; const y4 = String(t).match(/\b20\d{2}\b/); const y = m && m[2] ? +(m[2].length === 2 ? "20" + m[2] : m[2]) : y4 ? +y4[0] : 0; return i < 0 ? 999999 : y * 100 + i; };
 async function topicsOf(mods){
   const out = [];
   for (const c of mods) { let d; try { d = await subject(c.slug); } catch { continue; }
-    for (const t of d.topics) out.push({ slug: c.slug, id: t.id, title: t.title, subject: t.subject || c.subject || "General", month: c.title, source: c.source || "" }); }
+    for (const t of d.topics) out.push({ slug: c.slug, id: t.id, title: t.title, subject: t.subject || c.subject || "General", month: c.title, source: c.source || "", only: !!c.subjectOnly }); }
   return out;
 }
 const tDone = list => list.filter(x => done[x.slug]?.[x.id]).length;
 function dualHTML(cname, mods, tops){
-  const q = roll(mods), byM = groupBy(tops, x => x.month), byS = groupBy(tops, x => x.subject);
+  const q = roll(mods), mixed = tops.filter(x => !x.only), byM = groupBy(mixed, x => x.month), byS = groupBy(mixed, x => x.subject);
+  const bySrc = groupBy(tops.filter(x => x.only), x => x.source); // subject-wise only sources: own block, never in the month view
   const cards = caView === "month"
     ? Object.keys(byM).sort((a, b) => monthOrd(a) - monthOrd(b)).map(k => [k, byM[k], "m"])
     : Object.keys(byS).sort().map(k => [k, byS[k], "s"]);
   return `<section class="cat" id="cat-${slugify(cname)}"><header><h3>${esc(cname)}</h3><span class="tp">${q.p}%</span></header>${bar(q.p)}
     <div class="filters views" role="group" aria-label="View">${[["month", "Month by month"], ["subject", "Subject wise"]].map(([k, n]) => `<button class="chip${caView === k ? " on" : ""}" data-view="${k}">${n}</button>`).join("")}</div>
     <div class="cards dual">${cards.map(([k, l, kind]) => { const p = pct(tDone(l), l.length), srcs = [...new Set(l.map(x => x.source).filter(Boolean))];
-      return `<a class="card" href="#v-${kind}-${slugify(k)}"><b>${esc(k)}${srcs.map(x => ` <span class="src">${esc(x)}</span>`).join("")}</b><span class="muted">${l.length} topics${kind === "s" ? ` · ${new Set(l.map(x => x.month)).size} months` : ` · ${new Set(l.map(x => x.subject)).size} subjects`}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; }).join("")}</div>${caBtn()}</section>`;
+      return `<a class="card" href="#v-${kind}-${slugify(k)}"><b>${esc(k)}${srcs.map(x => ` <span class="src">${esc(x)}</span>`).join("")}</b><span class="muted">${l.length} topics${kind === "s" ? ` · ${new Set(l.map(x => x.month)).size} months` : ` · ${new Set(l.map(x => x.subject)).size} subjects`}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; }).join("")}</div>${Object.entries(bySrc).map(([n, l]) => srcHTML(n, l)).join("")}${caBtn()}</section>`;
+}
+const srcKey = x => slugify(x.source + " " + x.subject);
+function srcHTML(name, tops){
+  const p = pct(tDone(tops), tops.length);
+  return `<div class="srcblk" id="src-${slugify(name)}"><header><h4>${esc(name)}</h4><span class="tp">${p}%</span></header>${bar(p)}
+    <div class="cards dual">${Object.entries(groupBy(tops, x => x.subject)).map(([k, l]) => { const d = pct(tDone(l), l.length);
+      return `<a class="card" href="#v-c-${srcKey(l[0])}"><b>${esc(k)}</b><span class="muted">${l.length} topics</span>${bar(d)}<span class="pc">${d}% done</span></a>`; }).join("")}</div></div>`;
 }
 const plink = cat => (C.practiceLinks || {})[cat || ""] || "";
 const lec = cat => plink(cat) ? `<a class="qn prac" href="${esc(plink(cat))}" target="_blank" rel="noopener">Lectures ↗</a>` : "";
@@ -175,13 +183,13 @@ function catHTML(cname, mods){
 
 async function listView(kind, key){
   const e = dream.exam, mods = byExam(e).filter(c => catOf(c) === DUAL()), tops = await topicsOf(mods);
-  const sel = tops.filter(x => slugify(kind === "m" ? x.month : x.subject) === key);
+  const sel = tops.filter(x => kind === "c" ? x.only && srcKey(x) === key : !x.only && slugify(kind === "m" ? x.month : x.subject) === key);
   if (!sel.length) { $("#app").innerHTML = `<p class="pad">Nothing here yet. <a href="#home">Back</a></p>`; return; }
   const name = kind === "m" ? sel[0].month : sel[0].subject;
   const groups = groupBy(sel, x => kind === "m" ? x.subject : x.month);
   const order = Object.keys(groups).sort(kind === "m" ? undefined : (a, b) => monthOrd(a) - monthOrd(b));
   $("#app").innerHTML = `
-    <section class="shead"><a href="#home" class="back">← ${esc(e)} · ${esc(DUAL())} · ${kind === "m" ? "Month by month" : "Subject wise"}</a>
+    <section class="shead"><a href="#home" class="back">← ${esc(e)} · ${esc(DUAL())} · ${kind === "m" ? "Month by month" : kind === "c" ? esc(sel[0].source) : "Subject wise"}</a>
       <h1>${esc(name)}</h1>${caBtn()}
       <div class="overall"><div class="ov-num"><b id="ovp">0%</b><span id="ovn"></span></div>${bar(0, true)}</div>
       <div class="filters" role="group" aria-label="Show">${["all", "pending", "done"].map(f => `<button data-f="${f}" class="chip${filter === f ? " on" : ""}">${{ all: "All topics", pending: "Still to do", done: "Completed" }[f]}</button>`).join("")}</div>
@@ -416,7 +424,7 @@ function route(keep){
   const ex = examsList().find(e => e.toLowerCase() === h);
   if (ex && ex !== dream.exam) { dream = { ...dream, exam: ex }; saveDream(); }
   painter = null;
-  const v = h.match(/^v-([ms])-(.+)$/);
+  const v = h.match(/^v-([msc])-(.+)$/);
   if (v) listView(v[1], v[2]); else if (h.startsWith("s-")) view(h.slice(2)); else home();
   if (keep !== true) window.scrollTo(0, 0);
 }

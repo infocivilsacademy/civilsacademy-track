@@ -29,6 +29,13 @@ Then re-upload `public` (or `npx wrangler pages deploy public --project-name civ
 Re-running the same PDF keeps students' ticks (ids come from topic + heading text).
 Works for PDFs in the same Civils Academy layout (topic title > Why in the news / For prelims / For mains > headings ending in ":").
 
+### Subject-wise sources (e.g. Sarrthi IAS)
+PDFs that cover one subject over several months get their own block under Current Affairs and stay out of the month-wise view.
+Add the subject or issue to `tools/data/sarrthi.json`, then run:
+```
+python tools/import_subjectwise.py tools/data/sarrthi.json --source "Sarrthi IAS"
+```
+
 ## Data
 - Firestore `progress/{uid}`: `{ "<subject>": { "<item id>": timestamp } }`
 - Firestore `users/{uid}`: name, email, photo, lastSeen (student list for the academy)
