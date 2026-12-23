@@ -187,3 +187,9 @@ h3,h4{font-family:var(--hand)}
 .sbox form{display:flex;gap:.4rem;flex-wrap:wrap}.sbox form input{flex:1 1 12rem}
 .sbox #sg{width:100%}
 #who #in{white-space:nowrap}
+/* soft course banner */
+.join{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;max-width:760px;padding:10px 6px 12px 16px;border-left:3px solid var(--gold);background:var(--em2)}
+.join p{margin:0;flex:1 1 260px;display:grid}.join b{font:700 24px/1.2 var(--hand)}.join span{font-size:16px;color:var(--soft)}
+.join .pbtn{margin-top:0}
+.join button{border:0;padding:0;width:44px;font-size:24px;line-height:1;color:var(--soft)}
+@media(max-width:600px){.join{position:relative;padding-right:48px}.join button{position:absolute;top:2px;right:0}}
