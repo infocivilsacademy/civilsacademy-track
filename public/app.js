@@ -14,16 +14,20 @@ function lsLoad(){ try { return JSON.parse(localStorage.getItem(LS)) || {}; } ca
 function lsSave(){ try { localStorage.setItem(LS, JSON.stringify(done)); } catch {} }
 done = lsLoad();
 
+// Settles once Firebase has said whether this browser is signed in (or failed to load), so a
+// signed-in student on a slow connection is never shown as signed out or asked to sign in again.
+let authState = C.firebase && C.firebase.apiKey ? "checking" : "off", authDone;
+const authReady = new Promise(res => { authDone = s => { authState = s; res(); }; });
 async function initFirebase(){
-  if (!C.firebase || !C.firebase.apiKey) return;
+  if (authState === "off") return authDone("off");
   try {
     const base = `https://www.gstatic.com/firebasejs/${FB_V}/`;
     const [app, auth, fs] = await Promise.all(["firebase-app.js","firebase-auth.js","firebase-firestore.js"].map(f => import(base + f)));
     const a = app.initializeApp(C.firebase);
     fb = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
-    auth.onAuthStateChanged(fb.auth, onUser);
+    auth.onAuthStateChanged(fb.auth, u => { user = u; authDone("ready"); onUser(u); });
     finishEmailLink();
-  } catch (e) { console.warn("Firebase not loaded, preview mode", e); fb = null; renderWho(); }
+  } catch (e) { console.warn("Firebase not loaded, preview mode", e); fb = null; authDone("failed"); renderWho(); }
 }
 
 async function onUser(u){
@@ -101,7 +105,8 @@ async function finishEmailLink(){
 function signOut(){ fb && fb.A.signOut(fb.auth); done = {}; lsSave(); render(); }
 
 async function setDone(slug, id, on){
-  if (C.requireLogin && fb && !user) { if (!(await signIn())) { render(); return; } }
+  if (authState === "checking") await Promise.race([authReady, new Promise(res => setTimeout(res, 8000))]);
+  if (C.requireLogin && fb && !user && authState === "ready") { if (!(await signIn())) { render(); return; } }
   done[slug] = done[slug] || {};
   if (on) done[slug][id] = Date.now(); else delete done[slug][id];
   lsSave(); painter ? painter() : paintProgress(slug);
@@ -122,6 +127,8 @@ const countDone = (slug, list) => list.filter(i => done[slug]?.[i.id]).length;
 function renderWho(){
   const w = $("#who");
   if (user) w.innerHTML = `<span class="name">${esc(user.displayName || user.email)}</span><button class="ghost" id="out">Sign out</button>`;
+  else if (authState === "checking") w.innerHTML = `<span class="muted small">Checking sign-in…</span>`;
+  else if (authState === "failed") w.innerHTML = `<span class="muted small">Sign-in not loaded</span>`;
   else if (fb) w.innerHTML = `<button id="in" class="primary">Sign in</button>`;
   else w.innerHTML = `<span class="muted small">Preview mode</span>`;
 }
@@ -170,8 +177,22 @@ function dualHTML(cname, mods, tops){
       return `<a class="card" href="#v-${month ? "m" : "s"}-${slugify(k)}"><b>${esc(k)}${srcs.map(x => ` <span class="src">${esc(x)}</span>`).join("")}</b><span class="muted">${l.length} topics${info}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; }).join("")}</div>${caBtn()}</section>`;
 }
 const plink = cat => (C.practiceLinks || {})[cat || ""] || "";
-const lec = cat => plink(cat) ? `<a class="qn prac" href="${esc(plink(cat))}" target="_blank" rel="noopener">Lectures ↗</a>` : "";
-const caBtn = () => plink(DUAL()) ? `<a class="pbtn" href="${esc(plink(DUAL()))}" target="_blank" rel="noopener">Full course: current affairs lectures ↗</a>` : "";
+// every link to a course carries UTM tags: medium = which button, campaign = which subject
+const utm = (url, medium, campaign) => { try { const u = new URL(url); for (const [k, v] of [["source", C.utmSource || "tracker"], ["medium", medium], ["campaign", slugify(campaign)]]) u.searchParams.set("utm_" + k, v); return u.href; } catch { return url; } };
+const clink = (cat, medium, sub) => esc(utm(plink(cat), medium, sub || cat));
+const lec = cat => plink(cat) ? `<a class="qn prac" href="${clink(cat, "topic")}" target="_blank" rel="noopener">Lectures ↗</a>` : "";
+const cBtn = (cat, sub, q) => plink(cat) ? `<a class="pbtn" href="${clink(cat, "course-button", sub)}" target="_blank" rel="noopener">${cat === DUAL() ? "Full course: current affairs lectures" : `Full ${esc(sub)} course${q ? `: lectures + ${q.toLocaleString("en-IN")} questions` : ""}`} ↗</a>` : "";
+const caBtn = () => cBtn(DUAL(), DUAL());
+// soft course banner on the home page, once enough topics are ticked; "x" hides it for some days
+const JK = "learn-joinhide-v1";
+function joinHTML(list, r){
+  const b = C.courseBanner; if (!b || !b.afterTopics || r.d < b.afterTopics) return "";
+  try { if (Date.now() < +localStorage.getItem(JK)) return ""; } catch {}
+  const by = Object.entries(groupBy(list, catOf)).map(([n, ms]) => [n, roll(ms).d]).filter(x => x[1] && plink(x[0])).sort((x, y) => y[1] - x[1])[0];
+  const cat = by && by[0], url = cat ? plink(cat) : C.coursesUrl; if (!url) return "";
+  return `<aside class="join" id="join" aria-label="Course suggestion"><p><b>${r.d} topics done. Well done!</b><span>${cat ? `Go deeper with the full ${esc(cat)} course.` : "Go deeper with lectures from Civils Academy."}</span></p>
+    <a class="pbtn" href="${esc(utm(url, "banner", cat || "all-courses"))}" target="_blank" rel="noopener">Join a course ↗</a><button id="joinx" aria-label="Hide this suggestion">×</button></aside>`;
+}
 const qsum = ms => ms.reduce((n, c) => n + (c.questions || 0), 0);
 const qlab = ms => { const n = qsum(ms); return n ? ` <span class="qn">${n.toLocaleString("en-IN")} Qs</span>` : ""; };
 function catHTML(cname, mods){
@@ -179,7 +200,7 @@ function catHTML(cname, mods){
   return `<section class="cat"><header><h3>${esc(cname)}</h3><span class="tp">${qlab(mods)} ${q.p}%</span></header>${bar(q.p)}
     <div class="subs">${Object.entries(subs).map(([sn, ms]) => { const r = roll(ms); return `
       <div class="trk"><header><h4>${esc(sn)}</h4><span class="tp">${qlab(ms)} ${r.p}%</span></header>${bar(r.p)}
-        <div class="cards">${ms.map(modCard).join("")}</div>${plink(cname) && qsum(ms) ? `<a class="pbtn" href="${esc(plink(cname))}" target="_blank" rel="noopener">Full course: lectures + ${qsum(ms).toLocaleString("en-IN")} questions ↗</a>` : ""}</div>`; }).join("")}</div></section>`;
+        <div class="cards">${ms.map(modCard).join("")}</div>${cBtn(cname, sn, qsum(ms))}</div>`; }).join("")}</div></section>`;
 }
 
 async function listView(kind, key){
@@ -361,6 +382,7 @@ async function home(){
         <div><b>${r.d}</b><span>topics done</span></div>
       </div>
       ${timelineHTML(e, r.p, r.t - r.d)}
+      ${joinHTML(list, r)}
       ${heatHTML()}
       ${revHTML()}
       <p class="note">${r.t ? "New current affairs topics are added every month until the exam. Keep ticking to keep moving." : `The ${esc(e)} syllabus is being added. Check back soon.`}</p>
@@ -390,14 +412,14 @@ async function view(slug){
     <section class="shead">
       <a href="#home" class="back">← ${esc(s.exam || "")} · ${esc(s.category || "Current Affairs")} · ${esc(s.subject || "")}</a>
       <h1>${esc(s.subject ? s.subject + " · " + s.title : s.title)}</h1>
-      ${plink(s.category) && s.questions ? `<a class="pbtn" href="${esc(plink(s.category))}" target="_blank" rel="noopener">Full ${esc(s.subject)} course: lectures + ${s.questions.toLocaleString("en-IN")} questions ↗</a>` : (catOf(s) === DUAL() ? caBtn() : "")}
+      ${cBtn(catOf(s), s.subject, s.questions)}
       <div class="overall"><div class="ov-num"><b id="ovp">0%</b><span id="ovn"></span></div>${bar(0, true)}</div>
       <div class="filters" role="group" aria-label="Show">
         ${["all", "pending", "done"].map(f => `<button data-f="${f}" class="chip${filter === f ? " on" : ""}">${{ all: "All topics", pending: "Still to do", done: "Completed" }[f]}</button>`).join("")}
       </div>
     </section>
     <div class="list">${s.topics.map(t => `
-      <label class="item topic-row" data-t="${esc(t.id)}"><span class="ck"><input type="checkbox" data-id="${esc(t.id)}"${done[slug]?.[t.id] ? " checked" : ""}>${BOX}</span><span class="it">${esc(t.title)}</span>${t.q ? (plink(s.category) ? `<a class="qn prac" href="${esc(plink(s.category))}" target="_blank" rel="noopener">Lectures + ${t.q} Qs ↗</a>` : `<span class="qn">${t.q} Qs</span>`) : lec(s.category)}</label>`).join("")}
+      <label class="item topic-row" data-t="${esc(t.id)}"><span class="ck"><input type="checkbox" data-id="${esc(t.id)}"${done[slug]?.[t.id] ? " checked" : ""}>${BOX}</span><span class="it">${esc(t.title)}</span>${t.q ? (plink(s.category) ? `<a class="qn prac" href="${clink(s.category, "topic", s.subject)}" target="_blank" rel="noopener">Lectures + ${t.q} Qs ↗</a>` : `<span class="qn">${t.q} Qs</span>`) : lec(s.category)}</label>`).join("")}
     </div>
     <p class="empty muted pad" hidden></p>`;
   paintProgress(slug);
@@ -448,6 +470,7 @@ document.addEventListener("click", e => {
   const hd = t.closest("[data-hd]"); if (hd) { heatDays = +hd.dataset.hd; localStorage.setItem(HK, heatDays); paintHeat(); return; }
   if (t.id === "in") return signIn();
   if (t.id === "out") return signOut();
+  if (t.id === "joinx") { try { localStorage.setItem(JK, Date.now() + (C.courseBanner.hideDays || 14) * 864e5); } catch {} $("#join")?.remove(); return; }
   const jp = t.closest("[data-jump]"); if (jp) { e.preventDefault(); document.querySelector(jp.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
   const sc = t.closest("[data-src]"); if (sc) { caSrc = sc.dataset.src; try { localStorage.setItem(SK, caSrc); } catch {} route(true); return; }
   const vw = t.closest("[data-view]"); if (vw) { caView = vw.dataset.view; try { localStorage.setItem(VK, caView); } catch {} home(); return; }

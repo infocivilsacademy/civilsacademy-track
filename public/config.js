@@ -7,8 +7,12 @@ window.LEARN_CONFIG = {
   // practice link shown next to topics of a category (opens in a new tab)
   practiceLinks: {
     History: "https://civilsacademy.com/new-courses/57-complete-history-through-pyq-for-upsc-state-pcs",
-    "Current Affairs": "https://civilsacademy.com/new-courses/51-upsc-current-affairs-program-prelims-mains"
+    "Current Affairs": "https://civilsacademy.com/new-courses/51-upsc-current-affairs-program-prelims-mains",
+    Economy: "https://civilsacademy.com/new-courses/31-indian-economy-for-upsc-cse-prelims-mains"
   },
+  coursesUrl: "https://civilsacademy.com/new-courses",   // used by the banner when the student's subjects have no course link
+  courseBanner: { afterTopics: 25, hideDays: 14 },       // "Join a course" banner: shown after this many ticked topics; closing it hides it this many days (afterTopics: 0 = off)
+  utmSource: "tracker",                                  // course links get utm_source=tracker, utm_medium=topic | course-button | banner, utm_campaign=<subject>
   // category order under each exam (others follow in the order added)
   categories: ["Current Affairs", "History", "Geography", "Environment", "Polity", "Economy", "Static Syllabus"],
   // every UPSC Prelims subject, shown in this order in the "All subjects" row at the top (ones without topics yet show "soon")

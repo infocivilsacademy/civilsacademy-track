@@ -41,3 +41,7 @@ python tools/import_subjectwise.py tools/data/sarrthi.json --source "Sarrthi IAS
 - Firestore `progress/{uid}`: `{ "<subject>": { "<item id>": timestamp } }`
 - Firestore `users/{uid}`: name, email, photo, lastSeen (student list for the academy)
 - Free tier: 20k writes and 50k reads a day, about 2,000 to 4,000 active students a day before any bill.
+
+## Course links and banner (lead magnet)
+- Course links per category: `practiceLinks` in `public/config.js`. Every link gets `utm_source=tracker`, `utm_medium=topic | course-button | banner`, `utm_campaign=<subject>` by itself.
+- "Join a course" banner: `courseBanner.afterTopics` (0 = off) and `hideDays` in `public/config.js`.
