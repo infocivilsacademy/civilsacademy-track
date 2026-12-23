@@ -179,6 +179,7 @@ h3,h4{font-family:var(--hand)}
 .rev h3{font-family:var(--hand);font-size:1.7rem;margin:0;color:var(--ink)}
 .rev .tp{font-family:var(--hand);font-size:1.15rem;color:var(--pen)}
 .rev .rnote{margin:4px 0 10px;font-size:.9rem}
+.inv{font-size:.82rem;color:var(--soft);white-space:nowrap}
 .rsub{display:block;font-size:.78rem;color:var(--soft)}
 .chip.sn.soon{opacity:.5;border-style:dashed;cursor:default}
 .chip.sn.soon i{font-style:italic}

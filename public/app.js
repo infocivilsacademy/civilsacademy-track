@@ -146,7 +146,7 @@ const monthOrd = t => { const m = String(t).toLowerCase().match(/([a-z]{3})[a-z]
 async function topicsOf(mods){
   const out = [];
   for (const c of mods) { let d; try { d = await subject(c.slug); } catch { continue; }
-    for (const t of d.topics) out.push({ slug: t.same ? t.same[0] : c.slug, id: t.same ? t.same[1] : t.id, dup: !!t.same, title: t.title, subject: t.subject || c.subject || "General", month: c.title, source: c.source || "", only: !!c.subjectOnly }); }
+    for (const t of d.topics) out.push({ slug: t.same ? t.same[0] : c.slug, id: t.same ? t.same[1] : t.id, dup: !!t.same, inMain: t.in || "", title: t.title, subject: t.subject || c.subject || "General", month: c.title, source: c.source || "", only: !!c.subjectOnly }); }
   return out;
 }
 const tDone = list => list.filter(x => done[x.slug]?.[x.id]).length;
@@ -197,7 +197,7 @@ async function listView(kind, key){
       <div class="filters" role="group" aria-label="Show">${["all", "pending", "done"].map(f => `<button data-f="${f}" class="chip${filter === f ? " on" : ""}">${{ all: "All topics", pending: "Still to do", done: "Completed" }[f]}</button>`).join("")}</div>
     </section>
     ${order.map(g => `<h3 class="lgrp">${esc(g)} <span class="tp" data-g="${esc(slugify(g))}"></span></h3><div class="list" data-gl="${esc(slugify(g))}">${groups[g].map(x => `
-      <label class="item topic-row" data-k="${esc(x.slug + "|" + x.id)}"><span class="ck"><input type="checkbox" data-s="${esc(x.slug)}" data-id="${esc(x.id)}"${done[x.slug]?.[x.id] ? " checked" : ""}>${BOX}</span><span class="it">${esc(x.title)}</span>${lec(DUAL())}</label>`).join("")}</div>`).join("")}
+      <label class="item topic-row" data-k="${esc(x.slug + "|" + x.id)}"><span class="ck"><input type="checkbox" data-s="${esc(x.slug)}" data-id="${esc(x.id)}"${done[x.slug]?.[x.id] ? " checked" : ""}>${BOX}</span><span class="it">${esc(x.title)}${x.inMain ? ` <small class="inv">[Vision - ${esc(x.inMain)}]</small>` : ""}</span>${lec(DUAL())}</label>`).join("")}</div>`).join("")}
     <p class="empty muted pad" hidden></p>`;
   painter = () => {
     const n = tDone(sel), p = pct(n, sel.length);
