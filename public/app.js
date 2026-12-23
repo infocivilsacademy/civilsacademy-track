@@ -146,27 +146,27 @@ const monthOrd = t => { const m = String(t).toLowerCase().match(/([a-z]{3})[a-z]
 async function topicsOf(mods){
   const out = [];
   for (const c of mods) { let d; try { d = await subject(c.slug); } catch { continue; }
-    for (const t of d.topics) out.push({ slug: c.slug, id: t.id, title: t.title, subject: t.subject || c.subject || "General", month: c.title, source: c.source || "", only: !!c.subjectOnly }); }
+    for (const t of d.topics) out.push({ slug: t.same ? t.same[0] : c.slug, id: t.same ? t.same[1] : t.id, dup: !!t.same, title: t.title, subject: t.subject || c.subject || "General", month: c.title, source: c.source || "", only: !!c.subjectOnly }); }
   return out;
 }
 const tDone = list => list.filter(x => done[x.slug]?.[x.id]).length;
+// "Subject wise" can show the main source (Vision), a subject-wise only source (Sarrthi IAS) or both combined.
+// A topic both have carries the main source's id (dup), so one tick counts in every view.
+const SK = "learn-casrc-v1", MAIN = "Vision IAS";
+let caSrc = (() => { try { return localStorage.getItem(SK) || MAIN; } catch { return MAIN; } })();
+const srcList = tops => { const o = [...new Set(tops.filter(x => x.only).map(x => x.source))]; return o.length ? [MAIN, ...o, "Combined"] : [MAIN]; };
+const srcNow = tops => srcList(tops).includes(caSrc) ? caSrc : MAIN;
+const bySource = tops => { const s = srcNow(tops); return tops.filter(x => s === "Combined" ? !x.dup : s === MAIN ? !x.only : x.only && x.source === s); };
+const srcChips = tops => { const l = srcList(tops); return l.length < 2 ? "" : `<div class="filters srcs" role="group" aria-label="Source">${l.map(n => `<button class="chip${srcNow(tops) === n ? " on" : ""}" data-src="${esc(n)}">${esc(n)}</button>`).join("")}</div>`; };
 function dualHTML(cname, mods, tops){
-  const q = roll(mods), mixed = tops.filter(x => !x.only), byM = groupBy(mixed, x => x.month), byS = groupBy(mixed, x => x.subject);
-  const bySrc = groupBy(tops.filter(x => x.only), x => x.source); // subject-wise only sources: own block, never in the month view
-  const cards = caView === "month"
-    ? Object.keys(byM).sort((a, b) => monthOrd(a) - monthOrd(b)).map(k => [k, byM[k], "m"])
-    : Object.keys(byS).sort().map(k => [k, byS[k], "s"]);
+  const q = roll(mods), month = caView === "month", list = month ? tops.filter(x => !x.only) : bySource(tops), by = groupBy(list, x => month ? x.month : x.subject);
+  const keys = Object.keys(by).sort(month ? (a, b) => monthOrd(a) - monthOrd(b) : undefined);
   return `<section class="cat" id="cat-${slugify(cname)}"><header><h3>${esc(cname)}</h3><span class="tp">${q.p}%</span></header>${bar(q.p)}
     <div class="filters views" role="group" aria-label="View">${[["month", "Month by month"], ["subject", "Subject wise"]].map(([k, n]) => `<button class="chip${caView === k ? " on" : ""}" data-view="${k}">${n}</button>`).join("")}</div>
-    <div class="cards dual">${cards.map(([k, l, kind]) => { const p = pct(tDone(l), l.length), srcs = [...new Set(l.map(x => x.source).filter(Boolean))];
-      return `<a class="card" href="#v-${kind}-${slugify(k)}"><b>${esc(k)}${srcs.map(x => ` <span class="src">${esc(x)}</span>`).join("")}</b><span class="muted">${l.length} topics${kind === "s" ? ` · ${new Set(l.map(x => x.month)).size} months` : ` · ${new Set(l.map(x => x.subject)).size} subjects`}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; }).join("")}</div>${Object.entries(bySrc).map(([n, l]) => srcHTML(n, l)).join("")}${caBtn()}</section>`;
-}
-const srcKey = x => slugify(x.source + " " + x.subject);
-function srcHTML(name, tops){
-  const p = pct(tDone(tops), tops.length);
-  return `<div class="srcblk" id="src-${slugify(name)}"><header><h4>${esc(name)}</h4><span class="tp">${p}%</span></header>${bar(p)}
-    <div class="cards dual">${Object.entries(groupBy(tops, x => x.subject)).map(([k, l]) => { const d = pct(tDone(l), l.length);
-      return `<a class="card" href="#v-c-${srcKey(l[0])}"><b>${esc(k)}</b><span class="muted">${l.length} topics</span>${bar(d)}<span class="pc">${d}% done</span></a>`; }).join("")}</div></div>`;
+    ${month ? "" : srcChips(tops)}
+    <div class="cards dual">${keys.map(k => { const l = by[k], p = pct(tDone(l), l.length), srcs = [...new Set(l.map(x => x.source).filter(Boolean))], more = l.filter(x => x.only).length;
+      const info = month ? ` · ${new Set(l.map(x => x.subject)).size} subjects` : more === l.length ? "" : more ? ` · ${more} additional` : ` · ${new Set(l.map(x => x.month)).size} months`;
+      return `<a class="card" href="#v-${month ? "m" : "s"}-${slugify(k)}"><b>${esc(k)}${srcs.map(x => ` <span class="src">${esc(x)}</span>`).join("")}</b><span class="muted">${l.length} topics${info}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; }).join("")}</div>${caBtn()}</section>`;
 }
 const plink = cat => (C.practiceLinks || {})[cat || ""] || "";
 const lec = cat => plink(cat) ? `<a class="qn prac" href="${esc(plink(cat))}" target="_blank" rel="noopener">Lectures ↗</a>` : "";
@@ -183,14 +183,15 @@ function catHTML(cname, mods){
 
 async function listView(kind, key){
   const e = dream.exam, mods = byExam(e).filter(c => catOf(c) === DUAL()), tops = await topicsOf(mods);
-  const sel = tops.filter(x => kind === "c" ? x.only && srcKey(x) === key : !x.only && slugify(kind === "m" ? x.month : x.subject) === key);
-  if (!sel.length) { $("#app").innerHTML = `<p class="pad">Nothing here yet. <a href="#home">Back</a></p>`; return; }
-  const name = kind === "m" ? sel[0].month : sel[0].subject;
-  const groups = groupBy(sel, x => kind === "m" ? x.subject : x.month);
+  const all = tops.filter(x => slugify(kind === "m" ? x.month : x.subject) === key && (kind === "s" || !x.only));
+  const sel = kind === "m" ? all : bySource(tops).filter(x => all.includes(x));
+  if (!all.length) { $("#app").innerHTML = `<p class="pad">Nothing here yet. <a href="#home">Back</a></p>`; return; }
+  const name = kind === "m" ? all[0].month : all[0].subject, combined = kind === "s" && srcNow(tops) === "Combined";
+  const groups = groupBy(sel, x => kind === "m" ? x.subject : combined && x.only ? `Additional topics from ${x.source}` : x.month);
   const order = Object.keys(groups).sort(kind === "m" ? undefined : (a, b) => monthOrd(a) - monthOrd(b));
   $("#app").innerHTML = `
-    <section class="shead"><a href="#home" class="back">← ${esc(e)} · ${esc(DUAL())} · ${kind === "m" ? "Month by month" : kind === "c" ? esc(sel[0].source) : "Subject wise"}</a>
-      <h1>${esc(name)}</h1>${caBtn()}
+    <section class="shead"><a href="#home" class="back">← ${esc(e)} · ${esc(DUAL())} · ${kind === "m" ? "Month by month" : "Subject wise"}</a>
+      <h1>${esc(name)}</h1>${kind === "s" ? srcChips(tops) : ""}${caBtn()}
       <div class="overall"><div class="ov-num"><b id="ovp">0%</b><span id="ovn"></span></div>${bar(0, true)}</div>
       <div class="filters" role="group" aria-label="Show">${["all", "pending", "done"].map(f => `<button data-f="${f}" class="chip${filter === f ? " on" : ""}">${{ all: "All topics", pending: "Still to do", done: "Completed" }[f]}</button>`).join("")}</div>
     </section>
@@ -205,7 +206,7 @@ async function listView(kind, key){
       let vis = 0; for (const x of l) { const row = document.querySelector(`[data-k="${CSS.escape(x.slug + "|" + x.id)}"]`), d = !!done[x.slug]?.[x.id];
         row.hidden = filter === "pending" ? d : filter === "done" ? !d : false; if (!row.hidden) vis++; }
       document.querySelector(`[data-gl="${slugify(g)}"]`).hidden = !vis; document.querySelector(`[data-g="${slugify(g)}"]`).parentElement.hidden = !vis; shown += vis; }
-    const em = $(".empty"); em.hidden = shown > 0; em.textContent = filter === "done" ? "Nothing completed yet. Tick a topic when you finish it." : "All topics done. Well done!";
+    const em = $(".empty"); em.hidden = shown > 0; em.textContent = !sel.length ? `${srcNow(tops)} topics for ${name} are not added yet.` : filter === "done" ? "Nothing completed yet. Tick a topic when you finish it." : "All topics done. Well done!";
   };
   painter();
 }
@@ -293,7 +294,7 @@ function revPerDay(){ const m = {}; for (const k in (done._rev || {})) for (cons
 async function markRevised(slug, id){ const k = slug + "__" + id; done._rev = done._rev || {}; const arr = [...(done._rev[k] || []), Date.now()]; done._rev[k] = arr; lsSave();
   if (fb && user) { try { await fb.F.updateDoc(fb.F.doc(fb.db, "progress", user.uid), { ["_rev." + k]: arr }); } catch { try { await fb.F.setDoc(fb.F.doc(fb.db, "progress", user.uid), done); } catch { toast("Not saved online. Check your connection."); } } } }
 let allTops = [];
-function revHTML(){ const due = dueList(), name = {}; for (const x of allTops) name[x.slug + "__" + x.id] = x;
+function revHTML(){ const due = dueList(), name = {}; for (const x of allTops) if (!x.dup) name[x.slug + "__" + x.id] = x;
   const items = due.filter(d => name[d.slug + "__" + d.id]); const doneToday = revPerDay()[dayKey(Date.now())] || 0;
   return `<section class="rev" id="rev"><header><h3>Revise today</h3><span class="tp">${doneToday}/${revTarget} revised</span></header>
     <p class="muted rnote">Spaced repetition: each topic you tick comes back for revision after 1, 3, 7, 21 and 45 days.</p>
@@ -424,7 +425,7 @@ function route(keep){
   const ex = examsList().find(e => e.toLowerCase() === h);
   if (ex && ex !== dream.exam) { dream = { ...dream, exam: ex }; saveDream(); }
   painter = null;
-  const v = h.match(/^v-([msc])-(.+)$/);
+  const v = h.match(/^v-([ms])-(.+)$/);
   if (v) listView(v[1], v[2]); else if (h.startsWith("s-")) view(h.slice(2)); else home();
   if (keep !== true) window.scrollTo(0, 0);
 }
@@ -447,6 +448,7 @@ document.addEventListener("click", e => {
   if (t.id === "in") return signIn();
   if (t.id === "out") return signOut();
   const jp = t.closest("[data-jump]"); if (jp) { e.preventDefault(); document.querySelector(jp.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
+  const sc = t.closest("[data-src]"); if (sc) { caSrc = sc.dataset.src; try { localStorage.setItem(SK, caSrc); } catch {} route(true); return; }
   const vw = t.closest("[data-view]"); if (vw) { caView = vw.dataset.view; try { localStorage.setItem(VK, caView); } catch {} home(); return; }
   const f = t.closest("[data-f]"); if (f) { filter = f.dataset.f; document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b === f)); painter ? painter() : paintProgress(cur()); return; }
 });
