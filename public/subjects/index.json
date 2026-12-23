@@ -191,22 +191,22 @@
   "slug": "upsc-sarrthi-ias-polity-july-august-2026",
   "exam": "UPSC",
   "category": "Current Affairs",
-  "subject": "Polity",
+  "subject": "Polity & Governance",
   "source": "Sarrthi IAS",
   "subjectOnly": true,
   "title": "July & August 2026",
   "topics": 22,
-  "count": 22
+  "count": 12
  },
  {
   "slug": "upsc-sarrthi-ias-polity-september-october-2026",
   "exam": "UPSC",
   "category": "Current Affairs",
-  "subject": "Polity",
+  "subject": "Polity & Governance",
   "source": "Sarrthi IAS",
   "subjectOnly": true,
   "title": "September & October 2026",
   "topics": 31,
-  "count": 31
+  "count": 19
  }
 ]

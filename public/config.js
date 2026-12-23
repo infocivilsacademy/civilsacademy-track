@@ -13,6 +13,8 @@ window.LEARN_CONFIG = {
   categories: ["Current Affairs", "History", "Geography", "Environment", "Polity", "Economy", "Static Syllabus"],
   // every UPSC Prelims subject, shown in this order in the "All subjects" row at the top (ones without topics yet show "soon")
   prelimsSubjects: ["Current Affairs", "Ancient History", "Medieval History", "Modern History", "Indian Geography", "World Geography", "Polity", "Economy", "Environment & Ecology", "Science & Tech", "CSAT"],
+  // subject order inside Current Affairs = order of the Vision IAS contents page (others follow)
+  caSubjects: ["Polity & Governance", "International Relations", "Economy", "Security", "Environment & Ecology", "Society & Social Issues", "Science & Technology", "Art & Culture", "Ethics", "Schemes in News"],
   dualViewCategory: "Current Affairs",     // this category gets the "Month by month" / "Subject wise" switch
   // exam dates for the time-vs-topics timeline (YYYY-MM-DD). Source for UPSC: UPSC Examination Calendar 2027 (upsc.gov.in)
   examDates: {

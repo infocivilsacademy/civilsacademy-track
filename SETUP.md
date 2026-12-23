@@ -30,7 +30,8 @@ Re-running the same PDF keeps students' ticks (ids come from topic + heading tex
 Works for PDFs in the same Civils Academy layout (topic title > Why in the news / For prelims / For mains > headings ending in ":").
 
 ### Subject-wise sources (e.g. Sarrthi IAS)
-PDFs that cover one subject over several months get their own block under Current Affairs and stay out of the month-wise view.
+PDFs that cover one subject over several months appear only under "Subject wise", where students pick Vision IAS, Sarrthi IAS or Combined.
+Combined = all Vision topics + "Additional topics from Sarrthi IAS" (those Vision does not have). Mark a shared topic with `"vision": "aug-26: <Vision title>"`.
 Add the subject or issue to `tools/data/sarrthi.json`, then run:
 ```
 python tools/import_subjectwise.py tools/data/sarrthi.json --source "Sarrthi IAS"

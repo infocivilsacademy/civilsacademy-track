@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Import a source whose PDFs are per subject and cover several months (e.g. Sarrthi IAS) into Current Affairs.
-It gets its own block under Current Affairs, one card per subject, and stays out of the month-wise view.
+It appears only in the "Subject wise" view, where students choose Vision IAS / this source / Combined.
 
 Usage: python tools/import_subjectwise.py tools/data/sarrthi.json --source "Sarrthi IAS" [--exam UPSC]
 
-Input: {"<Subject>": {"<Issue, e.g. July & August 2026>": ["topic", ...]}}
+Input: {"<Subject>": {"<Issue, e.g. July & August 2026>": ["topic", {"title": "topic", "vision": "aug-26: Vision title"}, ...]}}
+"vision" marks a topic that Vision IAS already has: it shares Vision's checkbox, is left out of the additional topics in
+Combined and is not counted twice. Identical titles are linked by themselves; similar ones are printed for you to check.
+Subject names go through subject_map.json so they land on the same subject as Vision (Polity -> Polity & Governance).
 To add a subject or an issue, add it to that file and run the same command. Writes one entry per subject + issue.
 Re-running keeps students' ticks (ids hash the title; do not rename an issue or topic once it is live).
 """
-import argparse, hashlib, json, os, re
+import argparse, difflib, glob, hashlib, json, os, re
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "subjects")
 slugify = lambda t: re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
@@ -20,22 +23,50 @@ ap.add_argument("--exam", default="UPSC")
 a = ap.parse_args()
 
 data = json.load(open(a.file, encoding="utf-8"))
+smap = {k: v for k, v in json.load(open(os.path.join(ROOT, "..", "..", "tools", "subject_map.json"), encoding="utf-8")).items() if not k.startswith("_")}
+subj = lambda s: next((v for k, v in smap.items() if k in s.lower()), s)
+main = {}  # (month key, lower title) -> [slug, id] of every Vision topic
+for p in glob.glob(os.path.join(ROOT, f"{a.exam.lower()}-vision-*.json")):
+    d = json.load(open(p, encoding="utf-8"))
+    for t in d["topics"]:
+        main[d["slug"].split("-vision-")[1], t["title"].lower()] = [d["slug"], t["id"]]
+
+
+def topic(t):
+    title, ref = (t["title"].strip(), t.get("vision")) if isinstance(t, dict) else (t.strip(), None)
+    out = {"id": hashlib.sha1(title.lower().encode()).hexdigest()[:10], "title": title}
+    if ref:
+        key = tuple(x.strip().lower() for x in ref.split(":", 1))
+        if key not in main:
+            raise SystemExit(f"No Vision topic for: {ref}")
+        out["same"] = main[key]
+    else:
+        same = next((v for (_, n), v in main.items() if n == title.lower()), None)
+        if same:
+            out["same"] = same
+        else:
+            near = [f"{m}: {n}" for m, n in main if difflib.SequenceMatcher(None, n, title.lower()).ratio() > 0.72]
+            if near:
+                print(f"  check: {title}  ~  {' / '.join(near)}")
+    return out
+
+
 cat_path = os.path.join(ROOT, "index.json")
 cat = json.load(open(cat_path, encoding="utf-8"))
 for subject, issues in data.items():
     for issue, titles in issues.items():
-        titles = list(dict.fromkeys(t.strip() for t in titles if t.strip()))
-        topics = [{"id": hashlib.sha1(t.lower().encode()).hexdigest()[:10], "title": t} for t in titles]
+        topics = list({t["id"]: t for t in map(topic, titles)}.values())
+        extra = sum("same" not in t for t in topics)
         head = {"slug": slugify(f"{a.exam} {a.source} {subject} {issue}"), "exam": a.exam, "category": "Current Affairs",
-                "subject": subject, "source": a.source, "subjectOnly": True, "title": issue}
+                "subject": subj(subject), "source": a.source, "subjectOnly": True, "title": issue}
         with open(os.path.join(ROOT, head["slug"] + ".json"), "w", encoding="utf-8") as f:
             json.dump(head | {"topics": topics, "count": len(topics)}, f, ensure_ascii=False, separators=(",", ":"))
-        entry = head | {"topics": len(topics), "count": len(topics)}
+        entry = head | {"topics": len(topics), "count": extra}  # count = topics not already in Vision
         at = next((i for i, c in enumerate(cat) if c["slug"] == head["slug"]), None)
         if at is None:
             cat.append(entry)
         else:
             cat[at] = entry
-        print(f"{head['slug']}: {len(topics)} topics")
+        print(f"{head['slug']}: {len(topics)} topics, {extra} not in Vision")
 with open(cat_path, "w", encoding="utf-8") as f:
     json.dump(cat, f, ensure_ascii=False, indent=1)
