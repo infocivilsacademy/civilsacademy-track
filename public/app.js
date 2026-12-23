@@ -157,10 +157,11 @@ let caSrc = (() => { try { return localStorage.getItem(SK) || MAIN; } catch { re
 const srcList = tops => { const o = [...new Set(tops.filter(x => x.only).map(x => x.source))]; return o.length ? [MAIN, ...o, "Combined"] : [MAIN]; };
 const srcNow = tops => srcList(tops).includes(caSrc) ? caSrc : MAIN;
 const bySource = tops => { const s = srcNow(tops); return tops.filter(x => s === "Combined" ? !x.dup : s === MAIN ? !x.only : x.only && x.source === s); };
+const subjOrd = n => { const i = (C.caSubjects || []).indexOf(n); return i < 0 ? 99 : i; }, bySubj = (a, b) => subjOrd(a) - subjOrd(b) || a.localeCompare(b);
 const srcChips = tops => { const l = srcList(tops); return l.length < 2 ? "" : `<div class="filters srcs" role="group" aria-label="Source">${l.map(n => `<button class="chip${srcNow(tops) === n ? " on" : ""}" data-src="${esc(n)}">${esc(n)}</button>`).join("")}</div>`; };
 function dualHTML(cname, mods, tops){
   const q = roll(mods), month = caView === "month", list = month ? tops.filter(x => !x.only) : bySource(tops), by = groupBy(list, x => month ? x.month : x.subject);
-  const keys = Object.keys(by).sort(month ? (a, b) => monthOrd(a) - monthOrd(b) : undefined);
+  const keys = Object.keys(by).sort(month ? (a, b) => monthOrd(a) - monthOrd(b) : bySubj);
   return `<section class="cat" id="cat-${slugify(cname)}"><header><h3>${esc(cname)}</h3><span class="tp">${q.p}%</span></header>${bar(q.p)}
     <div class="filters views" role="group" aria-label="View">${[["month", "Month by month"], ["subject", "Subject wise"]].map(([k, n]) => `<button class="chip${caView === k ? " on" : ""}" data-view="${k}">${n}</button>`).join("")}</div>
     ${month ? "" : srcChips(tops)}
@@ -188,7 +189,7 @@ async function listView(kind, key){
   if (!all.length) { $("#app").innerHTML = `<p class="pad">Nothing here yet. <a href="#home">Back</a></p>`; return; }
   const name = kind === "m" ? all[0].month : all[0].subject, combined = kind === "s" && srcNow(tops) === "Combined";
   const groups = groupBy(sel, x => kind === "m" ? x.subject : combined && x.only ? `Additional topics from ${x.source}` : x.month);
-  const order = Object.keys(groups).sort(kind === "m" ? undefined : (a, b) => monthOrd(a) - monthOrd(b));
+  const order = Object.keys(groups).sort(kind === "m" ? bySubj : (a, b) => monthOrd(a) - monthOrd(b));
   $("#app").innerHTML = `
     <section class="shead"><a href="#home" class="back">← ${esc(e)} · ${esc(DUAL())} · ${kind === "m" ? "Month by month" : "Subject wise"}</a>
       <h1>${esc(name)}</h1>${kind === "s" ? srcChips(tops) : ""}${caBtn()}
