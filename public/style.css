@@ -79,6 +79,7 @@ h3,h4{font-family:var(--hand)}
 .src{font:400 12px var(--body);border:1.2px solid var(--gold);color:var(--gold);border-radius:20px;padding:0 7px;vertical-align:middle}
 .views{margin:10px 0 16px}
 .cards.dual .card b{font-size:24px}
+.srcblk{margin:26px 0 18px}.srcblk header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.srcblk h4{margin:0 0 6px;font:700 30px/1.1 var(--hand)}.srcblk .cards{margin-top:14px}
 @media(max-width:600px){.cards.dual{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.dual .card{padding:12px 14px}.cards.dual .card b{font-size:21px}}
 .shead{padding:4px 0 16px;border-bottom:2px dashed var(--line)}
 .back{text-decoration:none;display:inline-block;margin-bottom:4px;color:var(--soft);font-size:15px}
