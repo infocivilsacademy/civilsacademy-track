@@ -243,80 +243,14 @@
   "topics": 11
  },
  {
-  "slug": "bpsc-bihar-special-bihar-history",
+  "slug": "bpsc-bihar-special-bihar-special",
   "exam": "BPSC",
   "category": "Bihar Special",
-  "subject": "Bihar History",
+  "subject": "Bihar Special",
   "source": "",
   "title": "All chapters",
-  "count": 15,
+  "count": 126,
   "questions": 0,
-  "topics": 15
- },
- {
-  "slug": "bpsc-bihar-special-bihar-in-the-national-movement",
-  "exam": "BPSC",
-  "category": "Bihar Special",
-  "subject": "Bihar in the National Movement",
-  "source": "",
-  "title": "All chapters",
-  "count": 15,
-  "questions": 0,
-  "topics": 15
- },
- {
-  "slug": "bpsc-bihar-special-bihar-geography",
-  "exam": "BPSC",
-  "category": "Bihar Special",
-  "subject": "Bihar Geography",
-  "source": "",
-  "title": "All chapters",
-  "count": 12,
-  "questions": 0,
-  "topics": 12
- },
- {
-  "slug": "bpsc-bihar-special-bihar-economy",
-  "exam": "BPSC",
-  "category": "Bihar Special",
-  "subject": "Bihar Economy",
-  "source": "",
-  "title": "All chapters",
-  "count": 9,
-  "questions": 0,
-  "topics": 9
- },
- {
-  "slug": "bpsc-bihar-special-bihar-polity-and-administration",
-  "exam": "BPSC",
-  "category": "Bihar Special",
-  "subject": "Bihar Polity and Administration",
-  "source": "",
-  "title": "All chapters",
-  "count": 8,
-  "questions": 0,
-  "topics": 8
- },
- {
-  "slug": "bpsc-bihar-special-bihar-art-and-culture",
-  "exam": "BPSC",
-  "category": "Bihar Special",
-  "subject": "Bihar Art and Culture",
-  "source": "",
-  "title": "All chapters",
-  "count": 8,
-  "questions": 0,
-  "topics": 8
- },
- {
-  "slug": "bpsc-bihar-special-bihar-current-affairs-october-2026",
-  "exam": "BPSC",
-  "category": "Bihar Special",
-  "subject": "Bihar Current Affairs",
-  "source": "",
-  "title": "October 2026",
-  "count": 59,
-  "questions": 0,
-  "topics": 59
+  "topics": 126
  }
 ]

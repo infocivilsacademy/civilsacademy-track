@@ -19,7 +19,7 @@ window.LEARN_CONFIG = {
   prelimsSubjects: ["Current Affairs", "Ancient History", "Medieval History", "Modern History", "Indian Geography", "World Geography", "Polity", "Economy", "Environment & Ecology", "Science & Tech", "CSAT"],
   // same row for other exams
   examSubjects: {
-    BPSC: ["Current Affairs", "Ancient History", "Medieval History", "Modern History", "Indian Geography", "World Geography", "Polity", "Economy", "Environment & Ecology", "Physics", "Chemistry", "Biology", "Bihar History", "Bihar in the National Movement", "Bihar Geography", "Bihar Economy", "Bihar Polity and Administration", "Bihar Art and Culture", "Bihar Current Affairs"]
+    BPSC: ["Current Affairs", "Ancient History", "Medieval History", "Modern History", "Indian Geography", "World Geography", "Polity", "Economy", "Environment & Ecology", "Physics", "Chemistry", "Biology", "Bihar Special"]
   },
   examTags: { BPSC: "Science + Bihar Special" },   // small line above the big percentage
   // subject order inside Current Affairs = order of the Vision IAS contents page (others follow)
