@@ -31,7 +31,7 @@ h3,h4{font-family:var(--hand)}
 .num small{font-size:.5em}
 .lead{margin:0;font:700 30px/1 var(--hand);color:var(--soft)}.journey h1{margin:2px 0 4px}
 .road{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px;padding-top:60px}
-@media(min-width:860px){.road{margin-top:-160px}}
+@media(min-width:860px){.road:has(.goal.photo){margin-top:-160px}.road:not(:has(.goal.photo)){padding-top:36px}}
 @media(max-width:600px){.road{grid-template-columns:1fr;justify-items:end}.road .track{width:calc(100% - 36px);margin:0 18px}.goal.photo{width:180px}}
 .track{position:relative;height:44px}
 .rail,.fill{position:absolute;left:0;top:19px;height:3px;border-radius:3px}
@@ -187,3 +187,6 @@ h3,h4{font-family:var(--hand)}
 .sbox form{display:flex;gap:.4rem;flex-wrap:wrap}.sbox form input{flex:1 1 12rem}
 .sbox #sg{width:100%}
 #who #in{white-space:nowrap}
+.exsw{margin:0 0 12px}
+.exsub{margin-top:-2px}.exsub .chip{font-size:.95rem;padding:3px 12px}
+.road[hidden]{display:none}

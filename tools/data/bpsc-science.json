@@ -1,0 +1,49 @@
+{
+ "Science": {
+  "Physics": [
+   "Measurement and Units [60 Questions]",
+   "Measuring Devices and Scales [52 Questions]",
+   "Mechanics [45 Questions]",
+   "Motion Under Gravity [42 Questions]",
+   "Physical Properties of Matter [57 Questions]",
+   "Optics [159 Questions]",
+   "Heat and Thermodynamics [98 Questions]",
+   "Wave Motion [48 Questions]",
+   "Sound [57 Questions]",
+   "Electric Current [101 Questions]",
+   "Conductivity [25 Questions]",
+   "Nuclear Physics [90 Questions]",
+   "Computer and Information Technology [389 Questions]",
+   "Space [181 Questions]",
+   "Defence Technology [111 Questions]",
+   "Scientists and Inventions [59 Questions]",
+   "Miscellaneous [111 Questions]"
+  ],
+  "Chemistry": [
+   "Atomic Structure [42 Questions]",
+   "Physical and Chemical Changes, Solution [38 Questions]",
+   "Inorganic Chemistry [14 Questions]",
+   "Metals, Minerals and Ores [83 Questions]",
+   "Alloys [32 Questions]",
+   "Non-metals [168 Questions]",
+   "Organic Chemistry [177 Questions]",
+   "Food Preservation, Nutrition, Medicine [32 Questions]",
+   "Detergents and Soap [7 Questions]",
+   "Fertilizers [19 Questions]",
+   "Miscellaneous [125 Questions]"
+  ],
+  "Biology": [
+   "Subdivisions of Biology [27 Questions]",
+   "Evolution of Life [23 Questions]",
+   "Taxonomy [199 Questions]",
+   "Cell [14 Questions]",
+   "Heredity [35 Questions]",
+   "Biofertilizers [28 Questions]",
+   "Human Anatomy and Physiology [426 Questions]",
+   "Plant Physiology [173 Questions]",
+   "Diseases and Treatment [324 Questions]",
+   "Genetic Engineering and Biotechnology [95 Questions]",
+   "Miscellaneous [199 Questions]"
+  ]
+ }
+}

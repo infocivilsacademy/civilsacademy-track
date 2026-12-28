@@ -208,5 +208,49 @@
   "title": "September & October 2026",
   "topics": 31,
   "count": 14
+ },
+ {
+  "slug": "bpsc-science-physics",
+  "exam": "BPSC",
+  "category": "Science",
+  "subject": "Physics",
+  "source": "",
+  "title": "All chapters",
+  "count": 17,
+  "questions": 1685,
+  "topics": 17
+ },
+ {
+  "slug": "bpsc-science-chemistry",
+  "exam": "BPSC",
+  "category": "Science",
+  "subject": "Chemistry",
+  "source": "",
+  "title": "All chapters",
+  "count": 11,
+  "questions": 737,
+  "topics": 11
+ },
+ {
+  "slug": "bpsc-science-biology",
+  "exam": "BPSC",
+  "category": "Science",
+  "subject": "Biology",
+  "source": "",
+  "title": "All chapters",
+  "count": 11,
+  "questions": 1543,
+  "topics": 11
+ },
+ {
+  "slug": "bpsc-bihar-special-bihar-special",
+  "exam": "BPSC",
+  "category": "Bihar Special",
+  "subject": "Bihar Special",
+  "source": "",
+  "title": "All chapters",
+  "count": 126,
+  "questions": 0,
+  "topics": 126
  }
 ]

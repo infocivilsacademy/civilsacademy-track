@@ -26,6 +26,8 @@ for quiz, subs in data.items():
             title, q = (m.group(1).strip(), int(m.group(2))) if m else (t.strip(), 0)
             topics.append({"id": hid(subj, title), "title": title, "q": q})
         slug = f"{opt['--exam'].lower()}-{re.sub(r'[^a-z0-9]+', '-', opt['--category'].lower()).strip('-')}-{re.sub(r'[^a-z0-9]+', '-', subj.lower()).strip('-')}"
+        if opt["--title"] != "All chapters":  # monthly set: its own file, so the next month does not replace it
+            slug += "-" + re.sub(r"[^a-z0-9]+", "-", opt["--title"].lower()).strip("-")
         qs = sum(t["q"] for t in topics)
         out = {"slug": slug, "title": opt["--title"], "exam": opt["--exam"], "category": opt["--category"], "subject": subj,
                "source": "", "topics": topics, "count": len(topics), "questions": qs}
