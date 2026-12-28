@@ -3,22 +3,31 @@
 // Leave apiKey empty to run in preview mode: progress is kept in this browser only.
 window.LEARN_CONFIG = {
   siteName: "Civils Academy Tracker",
-  exams: ["UPSC"],                 // top level; each subject JSON names its exam
+  exams: ["UPSC", "BPSC"],         // top level; each subject JSON names its exam. First = default
+  // To add another state exam: name it above, then give it a line in sharedFrom, examSubjects, examTags and examDates.
+  sharedFrom: { BPSC: "UPSC" },    // BPSC shows every UPSC subject too (same files, same ticks) plus its own
   // practice link shown next to topics of a category (opens in a new tab)
   practiceLinks: {
     History: "https://civilsacademy.com/new-courses/57-complete-history-through-pyq-for-upsc-state-pcs",
     "Current Affairs": "https://civilsacademy.com/new-courses/51-upsc-current-affairs-program-prelims-mains"
   },
   // category order under each exam (others follow in the order added)
-  categories: ["Current Affairs", "History", "Geography", "Environment", "Polity", "Economy", "Static Syllabus"],
+  categories: ["Current Affairs", "History", "Geography", "Environment", "Polity", "Economy", "Science", "Bihar Special", "Static Syllabus"],
   // every UPSC Prelims subject, shown in this order in the "All subjects" row at the top (ones without topics yet show "soon")
   prelimsSubjects: ["Current Affairs", "Ancient History", "Medieval History", "Modern History", "Indian Geography", "World Geography", "Polity", "Economy", "Environment & Ecology", "Science & Tech", "CSAT"],
+  // same row for other exams
+  examSubjects: {
+    BPSC: ["Current Affairs", "Ancient History", "Medieval History", "Modern History", "Indian Geography", "World Geography", "Polity", "Economy", "Environment & Ecology", "Physics", "Chemistry", "Biology", "Bihar History", "Bihar in the National Movement", "Bihar Geography", "Bihar Economy", "Bihar Polity and Administration", "Bihar Art and Culture", "Bihar Current Affairs"]
+  },
+  examTags: { BPSC: "Science + Bihar Special" },   // small line above the big percentage
   // subject order inside Current Affairs = order of the Vision IAS contents page (others follow)
   caSubjects: ["Polity & Governance", "International Relations", "Economy", "Security", "Environment & Ecology", "Society & Social Issues", "Science & Technology", "Art & Culture", "Ethics", "Schemes in News"],
   dualViewCategory: "Current Affairs",     // this category gets the "Month by month" / "Subject wise" switch
   // exam dates for the time-vs-topics timeline (YYYY-MM-DD). Source for UPSC: UPSC Examination Calendar 2027 (upsc.gov.in)
   examDates: {
-    UPSC: { label: "UPSC Prelims 2027", date: "2027-05-23", start: "2026-01-01" }
+    UPSC: { label: "UPSC Prelims 2027", date: "2027-05-23", start: "2026-01-01" },
+    // Source: BPSC exam calendar (bpsc.bihar.gov.in/exam-calendar), where the date is marked tentative
+    BPSC: { label: "72nd BPSC Prelims", date: "2027-01-17", start: "2026-01-01" }
   },
   // goal picture at the end of the journey line (exams without one show a gold building icon)
   goals: { UPSC: { img: "goal-upsc.jpg", caption: "LBSNAA, Mussoorie", short: "LBSNAA" } },

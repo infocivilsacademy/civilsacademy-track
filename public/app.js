@@ -7,6 +7,7 @@ const LS = "learn-progress-v1";
 let catalog = [], subjects = {}, done = {}, user = null, fb = null, filter = "all";
 const DK = "learn-dream-v1";
 let dream = { exam: "UPSC" };
+try { const x = (JSON.parse(localStorage.getItem(DK)) || {}).exam; if ((C.exams || []).includes(x)) dream.exam = x; } catch {}  // reopen on the exam last chosen
 let shownP = 0;  // where the walker currently stands, for the walk animation
 
 // ---------- storage: browser copy always, Firestore when signed in ----------
@@ -133,7 +134,9 @@ const doneIn = c => Math.min(Object.keys(done[c.slug] || {}).length, c.count);
 function roll(list){ const d = list.reduce((n, c) => n + doneIn(c), 0), t = list.reduce((n, c) => n + c.count, 0); return { d, t, p: pct(d, t) }; }
 const catOrder = n => { const i = (C.categories || []).indexOf(n); return i < 0 ? 99 : i; };
 const catOf = c => c.category || "Current Affairs";
-const byExam = e => catalog.filter(c => (c.exam || "").toLowerCase() === e.toLowerCase())
+// an exam may borrow every subject of another exam (config sharedFrom): one topic file, one tick, counted in both
+const shares = e => (C.sharedFrom || {})[e] || "";
+const byExam = e => catalog.filter(c => [e, shares(e)].some(x => x && (c.exam || "").toLowerCase() === x.toLowerCase()))
   .map((c, i) => [c, i]).sort((a, b) => catOrder(catOf(a[0])) - catOrder(catOf(b[0])) || a[1] - b[1]).map(x => x[0]);
 const groupBy = (list, f) => list.reduce((m, c) => ((m[f(c)] = m[f(c)] || []).push(c), m), {});
 const modCard = c => { const p = pct(doneIn(c), c.count); return `<a class="card" href="#s-${esc(c.slug)}"><b>${esc(c.title)}${c.source ? ` <span class="src">${esc(c.source)}</span>` : ""}</b><span class="muted">${c.count} topics${c.questions ? ` · ${c.questions.toLocaleString("en-IN")} questions` : ""}</span>${bar(p)}<span class="pc">${p}% done</span></a>`; };
@@ -270,12 +273,11 @@ function placeWalker(p){
 function subNav(list, tops){
   const items = [];
   const ca = list.filter(c => catOf(c) === DUAL()); if (ca.length) items.push([DUAL(), "#cat-" + slugify(DUAL()), roll(ca).p, DUAL(), 1]);
-  for (const c of list.filter(c => catOf(c) !== DUAL())) { const r = roll([c]); items.push([c.subject || c.title, `#s-${c.slug}`, r.p, catOf(c)]); }
-  const order = C.prelimsSubjects || [], have = new Map(items.map(i => [i[0], i]));
+  for (const [n, ms] of Object.entries(groupBy(list.filter(c => catOf(c) !== DUAL()), c => c.subject || c.title))) items.push([n, `#s-${ms[ms.length - 1].slug}`, roll(ms).p, catOf(ms[0])]);  // several months: opens the newest
+  const order = (C.examSubjects || {})[dream.exam] || C.prelimsSubjects || [], have = new Map(items.map(i => [i[0], i]));
   const all = [...order.map(n => have.get(n) || [n, "", null, "Coming soon"]), ...items.filter(i => !order.includes(i[0]))];
   if (!all.length) return "";
-  return `<nav class="subnav" aria-label="All subjects"><span class="snl">All UPSC Prelims subjects</span><div class="snr">${all.map(([n, h, p, cat, j]) => p === null ? `<span class="chip sn soon" title="Coming soon">${esc(n)} <i>soon</i></span>` : `<a class="chip sn" href="${h}"${j ? " data-jump" : ""} title="${esc(cat)}">${esc(n)} <i>${p}%</i></a>`).join("")}</div></nav>`;
-  return `<nav class="subnav" aria-label="All subjects"><span class="snl">All subjects</span><div class="snr">${items.map(([n, h, p, cat, j]) => `<a class="chip sn" href="${h}"${j ? " data-jump" : ""} title="${esc(cat)}">${esc(n)} <i>${p}%</i></a>`).join("")}</div></nav>`;
+  return `<nav class="subnav" aria-label="All subjects"><span class="snl">All ${esc(dream.exam)} Prelims subjects</span><div class="snr">${all.map(([n, h, p, cat, j]) => p === null ? `<span class="chip sn soon" title="Coming soon">${esc(n)} <i>soon</i></span>` : `<a class="chip sn" href="${h}"${j ? " data-jump" : ""} title="${esc(cat)}">${esc(n)} <i>${p}%</i></a>`).join("")}</div></nav>`;
 }
 
 /* ---------- study heatmap: ticks per day vs the student's own daily target ---------- */
@@ -338,13 +340,18 @@ function paintHeat(){ const h = $("#heat"); if (h) h.outerHTML = heatHTML(); }
 function saveTarget(v){ target = Math.max(1, Math.min(100, v | 0 || 1)); localStorage.setItem(TK, target);
   if (fb && user) fb.F.setDoc(fb.F.doc(fb.db, "users", user.uid), { target }, { merge: true }).catch(() => {}); paintHeat(); }
 
+const examLabel = e => ((C.examDates || {})[e] || {}).label || `${e} Prelims`;
+function examSwitch(){ const l = examsList(); return l.length < 2 ? "" : `<div class="filters exsw" role="group" aria-label="Choose your exam">${l.map(e => `<button class="chip${e === dream.exam ? " on" : ""}" data-exam="${esc(e)}" aria-pressed="${e === dream.exam}">${esc(examLabel(e))}</button>`).join("")}</div>`; }
+function setExam(e){ dream = { ...dream, exam: e }; saveDream(); }
+
 async function home(){
   const e = dream.exam, list = byExam(e), dualTops = await topicsOf(list.filter(c => catOf(c) === DUAL())), _all = (allTops = await topicsOf(list)), r = roll(list), goal = (C.goals || {})[e], full = ((C.examDates || {})[e] || {}).label || `${e} Prelims`;
   $("#app").innerHTML = `
+    ${examSwitch()}
     ${subNav(list, dualTops)}
     <section class="journey${r.p >= 100 ? " arrived" : ""}">
       <div class="jtop">
-        <span class="tag2">UPSC Prelims 2027 · Current Affairs</span>
+        <span class="tag2">${esc(full)} · ${esc((C.examTags || {})[e] || "Current Affairs")}</span>
         <span id="delta" class="delta"></span>
       </div>
       <div class="jhead">
@@ -388,7 +395,7 @@ async function view(slug){
   try { s = await subject(slug); } catch { $("#app").innerHTML = `<p class="pad">This subject could not be loaded. <a href="#home">Back</a></p>`; return; }
   $("#app").innerHTML = `
     <section class="shead">
-      <a href="#home" class="back">← ${esc(s.exam || "")} · ${esc(s.category || "Current Affairs")} · ${esc(s.subject || "")}</a>
+      <a href="#home" class="back">← ${esc(dream.exam)} · ${esc(s.category || "Current Affairs")} · ${esc(s.subject || "")}</a>
       <h1>${esc(s.subject ? s.subject + " · " + s.title : s.title)}</h1>
       ${plink(s.category) && s.questions ? `<a class="pbtn" href="${esc(plink(s.category))}" target="_blank" rel="noopener">Full ${esc(s.subject)} course: lectures + ${s.questions.toLocaleString("en-IN")} questions ↗</a>` : (catOf(s) === DUAL() ? caBtn() : "")}
       <div class="overall"><div class="ov-num"><b id="ovp">0%</b><span id="ovn"></span></div>${bar(0, true)}</div>
@@ -424,7 +431,7 @@ function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("sh
 function route(keep){
   const h = location.hash.slice(1);
   const ex = examsList().find(e => e.toLowerCase() === h);
-  if (ex && ex !== dream.exam) { dream = { ...dream, exam: ex }; saveDream(); }
+  if (ex && ex !== dream.exam) setExam(ex);
   painter = null;
   const v = h.match(/^v-([ms])-(.+)$/);
   if (v) listView(v[1], v[2]); else if (h.startsWith("s-")) view(h.slice(2)); else home();
@@ -449,6 +456,7 @@ document.addEventListener("click", e => {
   if (t.id === "in") return signIn();
   if (t.id === "out") return signOut();
   const jp = t.closest("[data-jump]"); if (jp) { e.preventDefault(); document.querySelector(jp.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
+  const xs = t.closest("[data-exam]"); if (xs) { setExam(xs.dataset.exam); if (location.hash && location.hash !== "#home") location.hash = "home"; else home(); return; }
   const sc = t.closest("[data-src]"); if (sc) { caSrc = sc.dataset.src; try { localStorage.setItem(SK, caSrc); } catch {} route(true); return; }
   const vw = t.closest("[data-view]"); if (vw) { caView = vw.dataset.view; try { localStorage.setItem(VK, caView); } catch {} home(); return; }
   const f = t.closest("[data-f]"); if (f) { filter = f.dataset.f; document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b === f)); painter ? painter() : paintProgress(cur()); return; }

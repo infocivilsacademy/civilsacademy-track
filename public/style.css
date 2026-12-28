@@ -187,3 +187,4 @@ h3,h4{font-family:var(--hand)}
 .sbox form{display:flex;gap:.4rem;flex-wrap:wrap}.sbox form input{flex:1 1 12rem}
 .sbox #sg{width:100%}
 #who #in{white-space:nowrap}
+.exsw{margin:0 0 12px}
