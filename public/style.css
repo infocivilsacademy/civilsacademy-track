@@ -188,3 +188,5 @@ h3,h4{font-family:var(--hand)}
 .sbox #sg{width:100%}
 #who #in{white-space:nowrap}
 .exsw{margin:0 0 12px}
+.exsub{margin-top:-2px}.exsub .chip{font-size:.95rem;padding:3px 12px}
+.road[hidden]{display:none}

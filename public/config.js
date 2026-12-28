@@ -3,9 +3,11 @@
 // Leave apiKey empty to run in preview mode: progress is kept in this browser only.
 window.LEARN_CONFIG = {
   siteName: "Civils Academy Tracker",
-  exams: ["UPSC", "BPSC"],         // top level; each subject JSON names its exam. First = default
+  exams: ["UPSC", "BPSC-72", "BPSC-73"],   // top level; each subject JSON names its exam. First = default
   // To add another state exam: name it above, then give it a line in sharedFrom, examSubjects, examTags and examDates.
-  sharedFrom: { BPSC: "UPSC" },    // BPSC shows every UPSC subject too (same files, same ticks) plus its own
+  examGroups: { BPSC: ["BPSC-72", "BPSC-73"] },   // attempts shown under one exam name
+  sharedFrom: { "BPSC-72": ["BPSC", "UPSC"], "BPSC-73": ["BPSC", "UPSC"] },   // both use the BPSC and UPSC topic files (same ticks)
+  caFrom: { "BPSC-72": "2026-07" },   // current affairs from this month on; exams not named here show every month
   // practice link shown next to topics of a category (opens in a new tab)
   practiceLinks: {
     History: "https://civilsacademy.com/new-courses/57-complete-history-through-pyq-for-upsc-state-pcs",
@@ -27,7 +29,8 @@ window.LEARN_CONFIG = {
   examDates: {
     UPSC: { label: "UPSC Prelims 2027", date: "2027-05-23", start: "2026-01-01" },
     // Source: BPSC exam calendar (bpsc.bihar.gov.in/exam-calendar), where the date is marked tentative
-    BPSC: { label: "72nd BPSC Prelims", date: "2027-01-17", start: "2026-01-01" }
+    "BPSC-72": { label: "72nd BPSC Prelims", date: "2027-01-17", start: "2026-01-01" },
+    "BPSC-73": { label: "73rd BPSC Prelims" }   // add date and start when BPSC announces them
   },
   // goal picture at the end of the journey line (exams without one show a gold building icon)
   goals: { UPSC: { img: "goal-upsc.jpg", caption: "LBSNAA, Mussoorie", short: "LBSNAA" } },
