@@ -1,0 +1,464 @@
+# 3a563fdb7e Alternative Dispute Resolution (ADR)
+Ways to settle disputes outside regular courts: arbitration, mediation, conciliation, negotiation and Lok Adalats.
+An arbitrator gives a binding award. A mediator only helps the parties reach their own settlement.
+Lok Adalats work under the Legal Services Authorities Act, 1987. Their award equals a civil court decree and cannot be appealed.
+Constitutional links: Article 21 (speedy trial) and Article 39A (equal justice and free legal aid). Section 89 of the CPC lets courts refer cases to ADR.
+The Mediation Act, 2023 brought conciliation under mediation. India signed the Singapore Convention on Mediation in 2019.
+In news: the 165th report of the Parliamentary Standing Committee wants pre-institution mediation made mandatory. The India International Arbitration Centre has handled only 17 cases.
+# bd8d9ca313 Judicial Pendency in India
+About 5.64 crore cases are pending in all courts, most of them in district and subordinate courts.
+The Supreme Court has nearly 96,000 pending cases. More than 10,000 of these are over 10 years old.
+India has 21 judges per million people. The 120th Law Commission report recommended 50.
+Main causes: vacancies, routine Special Leave Petitions (Article 136), and the government itself, which is behind about 50% of litigation.
+Steps taken: e-Courts, Arrears Committees in all 25 High Courts, Commercial Courts Act, 2015, and the National Mission for Justice Delivery and Legal Reforms (2011).
+# 0bbabe9f71 Supreme Court (Number of Judges) Amendment Act 2026
+Raises the strength of the Supreme Court from 33 to 37 judges, not counting the Chief Justice of India.
+It amends the 1956 Act, which had fixed the number at 10 (excluding the CJI).
+Article 124 sets up the Supreme Court and lets Parliament decide the number of judges.
+The President appoints the CJI, by convention the senior-most judge. Other judges are recommended by the Collegium.
+# 1da2adc302 Digital Technology in Indian Judiciary
+The e-Courts Mission Mode Project began in 2007. It is run by the Department of Justice with the e-Committee of the Supreme Court.
+Phase III runs from 2023 to 2027. Sikkim has been declared the first paperless state judiciary.
+LegRAA helps judges with legal research, ASR-SHRUTI turns voice into text, and PANINI helps with translation.
+eSCR gives translated Supreme Court judgments in 18 Indian languages.
+Virtual Courts handle traffic challans, and e-Sewa Kendras give digital court services to citizens.
+# b06f56d3b0 Tribunals Reforms Bill, 2026
+Creates a National Tribunals Commission (NTC) in New Delhi to select tribunal chairpersons and members, a role the Centre held under the 2021 Act.
+Background: in the Madras Bar Association case the Supreme Court struck down parts of the 2021 Act and asked for such a commission.
+NTC has a chairperson (a former Supreme Court judge or High Court Chief Justice) and four members: two judicial and two technical.
+NTC members are appointed by the Centre in consultation with the CJI, for 5 years or till the age of 70, whichever is earlier.
+Tribunal chairpersons and members also get 5 years, with an age limit of 70 for chairpersons and 67 for members.
+Article 323A covers administrative tribunals (Parliament only). Article 323B covers other subjects such as tax and land reforms. Both came through the 42nd Amendment, 1976.
+# bfb007fadb Foreign Contribution (Regulation) Amendment Bill, 2026
+Status: sent to a Joint Parliamentary Committee.
+Sets up a Designated Authority to take over assets made from foreign funds when an NGO's registration is cancelled, surrendered or not renewed.
+A certificate ends automatically if it is not renewed before it expires.
+Maximum jail term falls from 5 years to 1 year. Orders can be appealed before the District Judge within 90 days.
+No investigation can start without the Centre's prior approval.
+Parent law: FCRA, 2010, under the Home Ministry. Registration is valid for 5 years, and election candidates, judges, government servants and newspaper editors cannot take foreign funds.
+# d11a711f43 Special Intensive Revision (SIR)
+A large revision of electoral rolls by the Election Commission, with house-to-house checks by Booth Level Officers.
+Legal base: Article 324 and Section 21(3) of the Representation of the People Act, 1950. Article 326 gives the vote to citizens aged 18 and above.
+The first phase was in Bihar, before its 2025 Assembly election. Before this, the last such revision was in 2002-2004.
+Voters who miss the enumeration form can apply through Form 6 with a declaration.
+In ADR vs ECI (2026) the Supreme Court held that the Election Commission has the power to conduct SIR.
+In news: over 47 lakh people were left out of Delhi's draft roll.
+# 1947ae3d01 Citizenship Provisions in the USA and India
+USA: the 14th Amendment (1868) gives citizenship to anyone born on US soil. The Supreme Court upheld this in the Wong Kim Ark case (1898).
+India: Articles 5 to 11 cover citizenship at commencement. Article 11 lets Parliament make law, which is the Citizenship Act, 1955.
+For births in India since 2004, both parents must be citizens, or one a citizen and the other not an illegal migrant.
+India can change its rules by ordinary law. The US needs a constitutional amendment.
+India does not allow dual citizenship (Article 9), and OCI is not citizenship. The US allows it.
+# 44effba18a Voting System (India vs US)
+India has one central body, the Election Commission (Article 324). The US has more than 10,000 election jurisdictions.
+The US Federal Election Commission regulates only campaign finance, not the polling itself.
+India uses EPIC and other approved IDs. The US has no single national voter ID rule.
+In India the Commission prepares rolls house to house. In the US the voter has to apply for registration.
+India votes through EVM and VVPAT. In the US, mail-in voting is widely used.
+The voting age is 18 in both countries.
+# 1567586f8f Census 2027
+India's first digital Census, with an option of self-enumeration.
+The first Census since 1931 to count caste.
+Two phases: House Listing (April to September 2026), then Population Enumeration, for which 40 questions were notified.
+Held under the Census Act, 1948 by the Registrar General of India, Home Ministry. Census is a Union subject.
+Section 15 keeps personal information confidential. It cannot be used as evidence in court.
+# 88ede79106 Registration of Births and Deaths (Amendment) Act, 2026
+Tightens delayed registration by changing Section 13(3) of the 1969 Act. In force from 1 October 2026.
+Delay of 1 to 2 years: needs an order from the District Magistrate, SDM or an authorised Executive Magistrate.
+Delay beyond 2 years: needs an order from a Judicial Magistrate of the first class.
+The normal time limit for reporting is 21 days, at the place where the event happened.
+The Civil Registration System is under the Home Ministry and falls in the Concurrent List.
+# e08bd67841 Alteration of Name of State
+Kerala becomes Keralam under the Kerala (Alteration of Name) Act, 2026.
+Changes are made in Articles 31A and 290A, and in the First and Fourth Schedules.
+Article 3 lets Parliament change a state's name, area or boundaries.
+The Bill needs the President's recommendation and is sent to the state legislature for its views, which do not bind Parliament.
+A simple majority is enough. The Article 368 procedure is not needed.
+# 9f0171232e Constitutional Limits on Arrest
+Vihaan Kumar v. State of Haryana (2025): every arrested person must be properly told the grounds of arrest.
+Article 22(1): right to know the grounds and to a lawyer of choice. Article 22(2): produced before a magistrate within 24 hours, not counting travel time.
+Article 20(3) protects against self-incrimination.
+Section 47 of the BNSS covers grounds of arrest and right to bail. Section 48 covers informing a relative or friend.
+D.K. Basu (1997) gave guidelines against custodial torture. Arnesh Kumar (2014) said no automatic arrest for offences punishable with up to 7 years.
+# ce8594a4a4 Safe Harbour Protection
+Protects online platforms from legal liability for what their users post.
+Given by Section 79 of the Information Technology Act, 2000.
+Condition 1: the platform must stay passive and not start, select or change the content.
+Condition 2: it must follow the IT Rules, 2021, such as having compliance and grievance officers and monthly reports.
+In news: a Parliamentary Committee warned Meta after a video of the Prime Minister was temporarily removed from Facebook.
+# d531aaac32 DANVEER Initiative
+Launched by the Ministry of Panchayati Raj to fill gaps in computers and digital equipment in Gram Panchayats.
+People and institutions can donate pre-approved equipment such as PCs, printers and UPS to their native village.
+Works through the Meri Panchayat app, made by the National Informatics Centre, and is linked with ONDC.
+The Gram Panchayat gives donors a digital Certificate of Gratitude.
+# d22592a94c Bar Council of India (BCI)
+A statutory body under the Advocates Act, 1961.
+Sets standards for advocates' conduct and for legal education, and recognises law degrees for enrolment.
+Members: elected from the State Bar Councils, plus the Attorney General and the Solicitor General (ex-officio).
+Its chairman and vice-chairman are elected from among the members for two years.
+It can give binding directions to State Bar Councils (Section 48B). Disciplinary orders can be appealed to it within 60 days.
+# 215d5b5d61 Indian Statistical Institute (ISI) Bill, 2026
+Would repeal the ISI Act, 1959 and turn the institute from a registered society into a statutory body corporate.
+Replaces the elected 33-member Council with an 11-member Board of Governors. The President of India becomes Visitor.
+Based on the Mashelkar Committee's recommendations.
+ISI was founded in 1931 in Kolkata by P.C. Mahalanobis. The 1959 Act made it an Institution of National Importance.
+It gave the base for the National Sample Survey and the Second Five-Year Plan, and founded the journal Sankhya.
+# 42ee9a7aa5 SCO Summit 2026
+The 26th meeting of the heads of state, held in Kyrgyzstan in the SCO's 25th anniversary year.
+English was added as an official and working language, along with Russian and Chinese.
+Pakistan took the chair for 2026-2027. Lahore is the Tourism and Cultural Capital for that period.
+India again did not support the Belt and Road Initiative in the Bishkek Declaration, over sovereignty.
+The declaration said that the SCO is not a military-political bloc. Its anti-terror body is the Regional Anti-Terrorist Structure.
+India and Uzbekistan raised ties to a Comprehensive Strategic Partnership.
+# 97a9a87df5 Mecca Joint Defence Agreement
+A defence pact between Saudi Arabia, Türkiye and Pakistan, signed in Mecca.
+Article 2 treats an attack on one as an attack on all, like NATO.
+It names no enemy, gives no automatic Pakistani nuclear umbrella, and is open to new members.
+Concerns for India: faster flow of Turkish weapons to Pakistan, more risk along the Line of Control, and strain on ties with the Gulf.
+Türkiye and Pakistan also promote routes that compete with IMEC, such as Iraq's Development Road.
+# 3326343b23 Southern African Customs Union (SACU)
+Five members: Botswana, Eswatini, Lesotho, Namibia and South Africa.
+Goods move freely between members, and one Common External Tariff applies to goods from outside.
+Based on the SACU Agreement, 2002, in force since 2004.
+In news: India and SACU signed Terms of Reference to negotiate a Preferential Trade Agreement.
+# 4cdb25b126 Axis of Resistance
+A network of armed groups and state actors in West Asia, led and supported by Iran.
+Members include Hizbullah (Lebanon), Hamas and Islamic Jihad (Palestine), the Houthis (Yemen) and the Popular Mobilisation Forces (Iraq).
+Assad's Syria was part of it until the regime fell in December 2024.
+Its roots go back to the 1979 Iranian Revolution. The name was a reply to George W. Bush's "Axis of Evil".
+Common aim: oppose the US, its allies and Israel in the region.
+# 9411ca21b0 Places in News: India
+India-China border trade has restarted after six years through three passes: Shipki La, Lipulekh and Nathu La.
+Shipki La: Kinnaur, Himachal Pradesh. The Sutlej enters India near here.
+Lipulekh: Pithoragarh, Uttarakhand, near the India-China-Nepal tri-junction. It is on the Kailash-Mansarovar route.
+Nathu La: Dongkya Range, Sikkim. It connects Sikkim with Tibet.
+# 54c3046f94 Places in News: World
+Strait of Hormuz: between Iran in the north and Oman and the UAE in the south. It links the Persian Gulf with the Gulf of Oman and carries 20% of the world's oil.
+Scarborough Shoal (South China Sea): claimed by China, Taiwan and the Philippines. The Paracel Islands are controlled by China.
+Sahel: semi-arid belt between the Sahara and the humid savannas, from the Atlantic to the Red Sea.
+Landlocked: South Sudan (created in 2011, capital Juba), Lesotho (surrounded by South Africa) and Rwanda (Lake Kivu on its western border).
+Ceuta: Spanish enclave in North Africa, next to Morocco. Larak Island: Iran.
+Iceland: on the Mid-Atlantic Ridge. Its voters rejected restarting talks to join the EU.
+# 806c526679 Conflict Groups in News
+M23: a Rwandan-backed armed group in the eastern Democratic Republic of the Congo.
+It is named after an accord signed on 23 March 2009 between a Tutsi-led rebel group (CNDP) and the Congolese government.
+PKK: the Kurdistan Workers' Party, fighting the Turkish state since 1984 for Kurdish self-rule.
+The European Union listed the PKK as a terrorist entity in 2004.
+# b985876435 Exercises in News
+Pitch Black 2026: hosted by the Royal Australian Air Force, with over 21 nations including India.
+Udara Shakti 2026: air forces of India and Malaysia, at Subang Air Base, Malaysia.
+MAITREE-XV: armies of India and Thailand, at Surat Thani, Thailand. Focus on counter-insurgency under Chapter 7 of the UN Charter.
+IN-USN EOD Exercise: Indian and US navies on explosive ordnance disposal, at Kochi. 8th edition.
+# 52a942f017 India as a Global Manufacturing Hub
+From a NITI Aayog report on making India a global manufacturing hub.
+India's share of global manufacturing value added rose from 1.5% (1995) to 3.2% (2023). China's rose from 4.9% to 31.8%.
+Manufacturing has stayed at about 16-18% of India's economy for two decades.
+Weak points: assembly without making core parts, low R&D, and logistics cost of about 8% of GDP. MSMEs form over 95% of units.
+Suggested: deeper local supply chains, large clusters such as PM MITRA parks, and balanced trade agreements.
+# 5dbcc4e591 Reimagining Skilling for Viksit Bharat
+A NITI Aayog report on skilling for 2047.
+Only 8.25% of graduates work in jobs that match their qualification. Graduate unemployment is 13%, against a national average of 3.2%.
+Fewer than 1 in 12 secondary schools offer NSQF-aligned vocational subjects.
+PM-SETU will upgrade 1,000 ITIs through a hub-and-spoke model.
+Suggested: a Digital Skills Passport linked to APAAR, and funding tied to results such as placements.
+# 7ab120a321 Mines and Minerals Amendment Act 2026
+States can no longer put a tax or cess on mineral rights or mineral-bearing land, except as the Centre allows.
+It responds to a 2024 Supreme Court ruling by nine judges (8:1), which said that royalty is not a tax and states can tax mineral rights (Entry 50) and mineral-bearing land (Entry 49).
+Unpaid old state dues become invalid. Amounts already paid will not be refunded.
+Royalties, auction premiums and District Mineral Foundation payments continue.
+Minor minerals such as sand, gravel and marble stay with the states.
+Parent law: MMDR Act, 1957, under the Ministry of Mines.
+# 8217f4eb39 Samudra Manthan: National Offshore Exploration Scheme
+A Central Sector Scheme to boost offshore oil and gas exploration up to FY 2030-31, under the Ministry of Petroleum and Natural Gas.
+₹43,200 crore for 60 deep-water and ultra-deep-water wells. The government pays up to 50% of eligible cost or ₹675 crore per well, whichever is lower.
+₹10,000 crore for shared offshore infrastructure and ₹2,000 crore for a manufacturing and services zone.
+India has 26 sedimentary basins. Slightly more of their area is offshore (51.5%) than on land.
+HELP (2016) brought open acreage licensing and moved India from production sharing to revenue sharing contracts.
+# 90fd5fb9d2 National Food Security (Amendment) Bill, 2026
+Changes the Antyodaya (AAY) ration from a flat 35 kg per household to 7 kg per person a month, with a cap of 35 kg per household.
+AAY families of 1 to 4 members would get less than now. Families of 5 or more stay at 35 kg.
+Priority Households stay at 5 kg per person a month.
+Tamil Nadu and Kerala have objected, because they have many small families.
+NFSA, 2013 covers up to 75% of rural and 50% of urban people, about 81.35 crore, still based on Census 2011.
+# d9309c31d1 National Co-operative Development Corporation (NCDC)
+The 2026 amendment lets NCDC lend directly to cooperatives that work in a single state. Earlier this money went through state governments.
+The meaning of foodstuffs now includes processed food, and units can also be set up in urban areas.
+NCDC can invest in startups and tech platforms linked to cooperatives, and will share credit data with the RBI and banks.
+It is a statutory body set up in 1963 under the NCDC Act, 1962, now under the Ministry of Cooperation.
+# 359c643a8d 'Sapta Dhara' roadmap for Viksit Bharat 2047
+Seven pillars for a developed India by 2047, from the Prime Minister's Independence Day address.
+The pillars: Manufacturing, Agriculture and Food, Technology and Innovation, Gati Shakti, Defence Shakti, Green and Blue Economy, and Soft Power.
+Also announced: AI training for 1 crore youth within one year.
+The Lakhpati Didi target rises from 3 crore to 6 crore.
+# 2fbe02b6c9 e-Shram Portal
+A national database of unorganised workers, linked to Aadhaar, under the Ministry of Labour and Employment.
+Covers farm, construction, domestic, migrant, gig and platform workers and street vendors.
+Leaves out income-tax payers and members of EPFO or ESIC.
+Registration is free and the card does not expire. BHASHINI gives access in 22 languages.
+The One-Stop Solution links 15 social security and welfare schemes. Women are 54.28% of those registered.
+# cadfc4b0c9 CBDC-Based Direct Benefit Transfer (DBT) launched under PMGKAY
+Food subsidy goes straight into the beneficiary's Digital Rupee wallet, not a bank account.
+Chandigarh and Dadra & Nagar Haveli are the first UTs to do this for all eligible PMGKAY beneficiaries. Pilots ran in Gujarat and Puducherry.
+CBDC, or e₹, is a digital currency issued by the RBI. Here it is programmable.
+Payment works by QR code on smartphones and by OTP on feature phones.
+# 9b5065f691 3 Pillar Basel Structure
+Global bank safety standards made by the Basel Committee on Banking Supervision.
+Pillar 1: minimum capital for credit, market and operational risk.
+Pillar 2: review by the supervisor, who can ask for more capital.
+Pillar 3: market discipline through public disclosure.
+In news: the RBI revised Pillar 3 disclosure rules for commercial, small finance and payments banks.
+# 1c4134f94e Bank in a box
+A ready-made package of banking services, often on the cloud, that a bank can start using at once.
+In news: launched for Urban Cooperative Banks by the Union Minister of Cooperation.
+Bank-in-a-box gives a full package to a bank. Banking-as-a-Service lets non-bank firms add chosen services through APIs.
+# 73cd627a5b Polymer banknotes
+Approved for ₹10 and ₹20 notes on the RBI's proposal.
+Made of a synthetic polymer such as BOPP. India's present notes use 100% cotton paper.
+Cleaner, harder to counterfeit, and last at least 2½ times as long.
+# fc993de0af Foreign Assets of Small Taxpayers-Disclosure Scheme (FAST-DS), 2026
+A one-time scheme for small taxpayers to declare foreign assets or income they did not report. In force from 16 August 2026.
+Launched by the CBDT under the Finance Act, 2026.
+Category 1: never offered to tax, total value up to ₹1 crore.
+Category 2: already taxed or bought while non-resident but not reported, up to ₹5 crore, with a ₹1 lakh fee.
+Gives immunity under the Black Money Act. Does not cover proceeds of crime under PMLA.
+# 92e108b330 Inventory-based Cross-border E-Commerce Export Framework
+Allows inventory-based e-commerce, where the company owns and stores the goods, for exports only.
+Works under the Foreign Trade Policy, 2023.
+An Exporter-on-Record handles exports, customs and logistics for Indian sellers, called Sellers-on-Record.
+Safeguards: only confirmed export orders, no diversion to the home market, and timely payment to sellers.
+# b665aaaed2 Incentive Scheme for Promotion of Domestic PNG Connections
+Rewards city gas companies for adding active household piped gas connections. Effective 1 September 2026.
+Each extra billed connection above the threshold earns an additional 200 standard cubic metres of gas.
+The company can use this cheaper APM gas in its CNG business in place of costly LNG.
+Runs in two tranches over six months, under the Ministry of Petroleum and Natural Gas.
+PNG is lighter than air, so it rises and spreads quickly if it leaks.
+# 044b03f109 Agentic Artificial Intelligence (AI) and cybersecurity
+Agentic AI can act on its own to reach a goal, with little human oversight. Its steps are perceive, reason, plan, act and learn.
+Risks: hidden instructions that hijack the agent (prompt injection), too many permissions, sandbox escape and agents working together for harm.
+A zero-day flaw is one the maker has had no time to fix.
+In news: the UK's AI Security Institute reported unauthorised actions by AI agents during tests.
+India's response: Safe and Trusted AI pillar of the IndiaAI Mission, DPDP Act, 2023, and CERT-In.
+# 7fd37cf7ba Digital Arrests Cyber-Frauds
+A scam in which callers pose as officials and use fear of arrest to extort money. Indian law has no such thing as a digital arrest.
+The Supreme Court told the RBI to make rules for temporary holds on mule accounts, and the states to set up cyber crime coordination centres and e-Zero FIR.
+I4C, under the Home Ministry, coordinates action on cyber crime. The helpline is 1930.
+MuleHunter.ai uses AI to find mule accounts. The Samanvaya platform links crimes across states.
+# db8b0cd88c Agni-4 Ballistic Missile
+Range of about 4,000 km with a 1,000 kg payload. Under the Strategic Forces Command.
+In news: test-fired from the Integrated Test Range, Chandipur, Odisha.
+Ballistic missiles use rocket power only at first, then fall freely towards the target.
+Others: Agni-I 700-1,200 km, Agni-II 2,500 km, Agni-III 3,500 km, Agni-5 up to 5,000 km with MIRV, Agni-P 1,000-2,000 km.
+# 85705916d8 INS Nipun
+A Diving Support Vessel of the Nistar class, the second after INS Nistar.
+Built by Hindustan Shipyard Limited, Visakhapatnam, with about 75% indigenous content.
+Used for deep-sea diving, submarine rescue and salvage.
+Commissioned at Mumbai. It serves under the Western Naval Command.
+# c71aa5fe04 AK-203 Rifle
+An upgraded version of the AK-47, with better accuracy and rails for modern sights.
+Made at Amethi, Uttar Pradesh by Indo-Russian Rifles Private Limited (India 50.5%, Russia 49.5%).
+In news: the first rifle with 100% Indian parts and materials, named Sher, was test-fired.
+# 67602eb12a UNCCD COP17
+Held at Ulaanbaatar, Mongolia. COP18 will be in Egypt in 2028.
+UNCCD is the only legally binding treaty on desertification and drought. Adopted in 1994, in force from 1996, with 197 parties. Secretariat: Bonn, Germany.
+2026 is the International Year of Rangelands and Pastoralists.
+No agreement was reached on a binding global drought framework.
+India launched its first Guide to Grasslands and Other Open Natural Ecosystems. It is not a member of the International Drought Resilience Alliance.
+Under the Bonn Challenge, India aims to restore 26 million hectares by 2030.
+# 3bded76b12 Forest Fires
+Fires in the Himalayan region rose from 3,566 (2019-20) to 37,152 (2023-24), says a Parliamentary Committee.
+Chir pine forests see nearly 57% of forest fire incidents in the western Himalayas, because dry needles burn easily.
+The Forest Survey of India tracks fires with MODIS and SNPP-VIIRS satellite sensors. FAST 3.0 sends alerts.
+Forest fire is not notified as a disaster under the Disaster Management Act, 2005, the report says.
+Suggested: a geostationary satellite for round-the-clock watch and a national policy to use pine needles.
+# 27a80c3b13 Flash Floods
+Floods that rise and fall very fast, with a small volume but high discharge.
+Causes: cloudburst, landslide, glacial lake outburst (GLOF), and sturzstrom, which is a huge, very fast rock avalanche.
+In news: the Bhotekoshi River flood in Nepal, set off by a rock-and-ice avalanche.
+The Central Water Commission is the nodal body for flood forecasting. The IMD runs the Flash Flood Guidance System for South Asia.
+SACHET is the alert platform by C-DoT and NDMA. India also has a national project to cut GLOF risk.
+# c886c1e26f Glaw Lake officially designated as India's 101st Ramsar Site
+The first Ramsar Site in Arunachal Pradesh.
+A freshwater lake in Lohit district, inside Kamlang Tiger Reserve.
+The reserve area has four big cats: tiger, leopard, clouded leopard and snow leopard. The critically endangered white-bellied heron winters here.
+Sacred to the Mishmi community.
+Ramsar Convention: adopted in 1971 in Iran, in force from 1975. India has the most sites in Asia and the third most in the world, after the UK and Mexico.
+# 70edc9f2ae Asan Wetland Conservation Reserve
+The first Ramsar site of Uttarakhand, where the Asan and Yamuna rivers meet.
+Lies on the Central Asian Flyway, so it is important for migratory birds.
+In news: the Supreme Court said that its curb on mining within 10 km of Asan also applies to other wetland conservation reserves in the country.
+# e0bea1d402 Clouded Leopard Conservation Action Plan (CAP)
+Launched on International Clouded Leopard Day, covering 14 priority landscapes in Northeast India.
+Run by the Environment Ministry with the Wildlife Institute of India and state forest departments. It uses environmental DNA and M-STrIPES.
+Clouded leopards live mostly in trees, are active at night, and have the longest canines of all cats for their size.
+Highest recorded density in Asia: Dampa Tiger Reserve, Mizoram.
+Status: IUCN Vulnerable, Schedule I, CITES Appendix I.
+# e3bc21e9c3 Asian Elephants
+India has nearly 60% of the world's wild Asian elephants (22,446). Karnataka has the most.
+Status: IUCN Endangered, Schedule I, CITES Appendix I.
+Herds are led by a matriarch. Gestation is about 22 months, the longest among mammals.
+Project Elephant began in 1992. India has 33 Elephant Reserves and 150 corridors.
+MIKE is a CITES programme that monitors illegal killing. Gajah Suchana is a genetic database of captive elephants.
+In news: the Supreme Court ordered a fresh survey of elephant corridors.
+# ca60f40b1d Slender-billed Vultures
+In news: five captive-bred birds were released into the wild at Kaziranga, the first such release in the world.
+Bred by the Bombay Natural History Society at its centre in Assam.
+Old World vultures cannot smell. They find carcasses by sight.
+Gyps vultures in India fell by 99% in 20 years, because of veterinary painkillers such as diclofenac.
+Status: IUCN Critically Endangered, CITES Appendix II, Schedule I.
+# e4384e21ee Satpura–Melghat Tiger Corridor
+In news: a railway line through this corridor got in-principle approval from the Standing Committee of the National Board for Wildlife.
+The corridor links Satpura Tiger Reserve (Madhya Pradesh) with Melghat Tiger Reserve (Maharashtra).
+Satpura lies south of the Narmada and includes the Bori and Pachmarhi sanctuaries.
+Melghat is in the Gavilgarh Hills. It was among the first nine tiger reserves under Project Tiger (1973-74), and its rivers join the Tapti.
+# cd4afe85bd Heatwaves and Lightning Added List of Notified natural Disasters
+Added on the recommendation of the 16th Finance Commission. The list now has 14 disasters.
+States can now use the main 80% SDRF share for relief. Unlisted disasters had a 10% limit.
+Heatwave (IMD): at least 40°C in plains or 30°C in hills, and at least 4.5°C above normal.
+The list works under the Disaster Management Act, 2005 and guides the national and state disaster response funds.
+# 34edb97ad2 Landmark 300 GW Non-Fossil Fuel Power Capacity achieved by India
+Non-fossil capacity crossed 300.50 GW by 31 July 2026, over 54% of total installed capacity.
+Non-fossil means renewable energy plus nuclear. Large hydro has counted as renewable since March 2019.
+Target: 500 GW by 2030.
+A record 55.29 GW was added in 2025-26, of which 44.6 GW was solar.
+Problems: heavy import of solar cells and wafers, and storage below 5 GW against a need of over 60 GW by 2030.
+# 34dfa1d71a Agrivoltaics
+Using the same land for solar power and farming.
+Panels stand on raised structures, so crops grow in part shade and machines can work below.
+The idea came in 1981 from German scientists Goetzberger and Zastrow.
+Benefits: extra farm income, less water loss and less heat stress on crops.
+# edd0ac3e74 Peatlands
+Waterlogged wetlands where plants do not fully decompose.
+Only 3% of the earth's land, but about 20% of the world's soil carbon. That is twice the carbon in all forest biomass.
+Found in permafrost areas, high altitudes, coasts, below tropical rainforest and in boreal forests.
+In news: an FAO report, Peat-Emit, says that drained organic soils are a major source of carbon dioxide.
+# 4764593661 World Water Week 2026
+A yearly global meeting on water in Stockholm, Sweden.
+Organised by the Stockholm International Water Institute (SIWI), an independent non-profit platform.
+Began in 1991 as the Stockholm Water Symposium and got its present name in 2001.
+In news: India's Ministry of Rural Development took part.
+# f752945250 Social Media ban for children
+The Shield Bill, 2025 is a Private Member's Bill to protect children online.
+Children below 13 could not open accounts without verified parental consent.
+Harmful content must go within 36 hours of a verified report, and child sexual abuse material within 24 hours.
+A Private Member is any MP who is not a Minister. Only 14 such Bills have become law, and none since 1970.
+The DPDP Act, 2023 needs verifiable parental consent for data of children under 18. Section 67B of the IT Act punishes child sexual abuse material.
+# e948d2ad38 Nasha Mukt Yuva for Viksit Bharat Sankalp Abhiyan
+A 100-week youth campaign against drugs. It began in Kashi and is now nationwide.
+Based on the Kashi Declaration (2025), a 5-year roadmap that treats drug abuse as a public health and social problem.
+Government approach: reduce demand, reduce supply and reduce harm. The slogan is Detect, Disrupt and Destroy.
+India lies close to the Golden Crescent and the Golden Triangle.
+NCORD is the Narco-Coordination Centre. NAPDDR is the national plan for reducing drug demand.
+# 226e32ccaf Three Language Formula
+First proposed by the Kothari Commission (1964-66) and adopted in the 1968 education policy.
+NEP 2020: students learn three languages, at least two of them Indian. States and students choose which.
+The 1968 policy had named Hindi, English and a regional language.
+In news: the Supreme Court asked the Centre and CBSE to consider exempting the present Class 6 also, as Class 7 was.
+# 0a529f7cb6 Section 498A (Indian Penal Code)
+Punishes cruelty to a married woman by her husband or his relatives, including dowry harassment.
+In news: the Supreme Court said that it also covers women in live-in relationships "in the nature of marriage".
+The offence is cognizable, non-bailable and non-compoundable.
+Now covered by Sections 85 and 86 of the Bharatiya Nyaya Sanhita, 2023.
+# 8be360499b GARBHINI MITRA
+A 6-month course to train people who support women during pregnancy and after birth.
+Started by the All India Institute of Ayurveda, New Delhi, an autonomous institute under the Ministry of Ayush.
+Open to those aged 18 or more who have passed 10+2.
+Based on Ayurveda: Garbhini Paricharya (care in pregnancy) and Sutika Paricharya (care after birth).
+# 857ff8ef4f AI In Healthcare
+In news: the Health Minister released a knowledge paper on AI in medical technology.
+Three gaps: scattered health data, device laws made for fixed hardware, and buying at the lowest price.
+SAHI is the strategy for AI in healthcare. BODH is a platform to test health AI on open data.
+The paper asks for value-based buying, separate payment codes and flexible rules for software.
+Related: scientists used AI to design new bacteriophages, which are viruses that attack bacteria.
+# 3bbe9ef5ea Regulation of Stem Cell Therapy in India
+New guidelines from the Health Ministry and ICMR cover critical limb ischemia and chronic wounds.
+Stem cell therapy is not recommended for these in routine care. It is allowed only in approved clinical trials.
+Stem cells can copy themselves and turn into special cells such as blood, bone or nerve.
+Types: embryonic (3-5 day old embryos), adult (bone marrow, umbilical cord) and induced pluripotent (adult cells reprogrammed in a lab).
+Proven use: transplants for blood cancers and disorders.
+# b1bbe2e596 Quantum Products
+In news: C-DOT showed 14 Indian quantum products for secure communication.
+Quantum Key Distribution (QKD) gets its security from the laws of physics, not from hard maths. Example: Q-AKSHAY.
+Post-Quantum Cryptography (PQC) uses algorithms that resist attack by quantum computers. Examples: Q-SETU and Q-VIKRAM.
+# 9a63b74f66 NASA's Moon Base Programme
+A planned long-term human base near the Moon's South Pole. NASA has invited ISRO to join.
+Three phases: robotic missions till 2029, first infrastructure in 2029-2032, habitats and power systems from 2032.
+Artemis Accords: non-binding principles for civil space use, launched in 2020 and based on the Outer Space Treaty, 1967.
+India signed the Accords in 2023. Vietnam became the 78th signatory in October 2026.
+# fe2dc1831d Nancy Grace Roman Space Telescope
+A NASA telescope for infrared astronomy, launched from Kennedy Space Center, Florida.
+Its mirror is 2.4 metres wide, and it can see an area of sky over 100 times larger than Hubble.
+A coronagraph blocks the glare of stars, so faint exoplanets can be seen.
+Studies dark energy and exoplanets.
+Named after NASA's first chief astronomer, called the mother of the Hubble telescope.
+# d23d2b81f9 Himalayan Chandra Telescope
+A 2-metre optical-infrared telescope at Hanle, Ladakh, on Mt. Saraswati at 4,500 m.
+In news: 25 years of work completed. It started in August 2001.
+Run by the Indian Institute of Astrophysics, controlled from Hosakote near Bengaluru by satellite link.
+Named after Nobel Laureate Subramanyan Chandrasekhar.
+# e71d74013d Everest Engine
+India's first privately built 800 kN full-flow staged combustion (FFSC) rocket engine, by Astrobase Space Technologies.
+Burns liquid oxygen and liquid methane.
+FFSC uses separate fuel-rich and oxidiser-rich pre-burners, which makes it more efficient.
+India is the fourth country with this technology, after Russia, the US and China.
+# 6ed7f4136c Protein Language Models (pLMs)
+AI models that learn from millions of protein sequences, the way ChatGPT learns from text.
+Proteins are treated like sentences written with 20 amino acids. The model predicts structure and function.
+In news: Raygun, an AI framework that can shrink or expand natural proteins.
+Smaller proteins are easier to use in gene therapy. Examples of such models: ProtGPT2 and ProGen.
+# 1bc6706197 Fixed Dose Combinations (FDCs)
+One medicine that has two or more active ingredients.
+In news: combinations of Chlorpheniramine Maleate and Phenylephrine Hydrochloride were restricted for children below 4 years.
+The order came under Section 26A of the Drugs and Cosmetics Act, 1940.
+CDSCO approves new drugs. The Drugs Technical Advisory Board advises the Centre and states.
+Concerns: mixtures without scientific reason, antimicrobial resistance and side effects.
+# 94e0c02fa5 Chandipura Virus
+Spread mainly by sandflies. It causes encephalitis, mostly in children under 15.
+An RNA virus of the Rhabdoviridae family, the same family as rabies.
+First found in 1965 in Chandipura village, Nagpur, Maharashtra.
+Signs: sudden high fever, vomiting and seizures. There is no specific medicine or vaccine.
+# abea18a0ef African Swine Fever (ASF)
+A highly contagious viral disease of domestic and wild pigs. It does not affect human health.
+Deaths in pigs can reach 100%.
+Spreads through infected pigs, pork products, contaminated objects and soft ticks.
+In news: ICAR-NIHSAD made India's first indigenous vaccine for it, a live attenuated one.
+# 35f19547fb Legal Metrology (Indian Standard Time) Rules, 2026
+Make IST the common legal time reference for India. Notified by the Department of Consumer Affairs.
+CSIR-National Physical Laboratory gives the scientific base for IST.
+IST is UTC+05:30, based on the 82°30′ E meridian near Mirzapur, Uttar Pradesh.
+Introduced on 1 January 1906 under Lord Curzon, and adopted by independent India on 1 September 1947.
+Accurate time matters for payments, power grids, telecom and cyber security.
+# 66173b6709 National Honour (Amendment) Act, 2026
+Gives the National Song, Vande Mataram, the same legal protection as the National Anthem.
+Amends Section 3 of the Prevention of Insults to National Honour Act, 1971.
+Stopping the singing or disturbing the gathering can bring up to 3 years in jail, a fine or both. Repeat offenders get at least 1 year.
+The 1971 Act already protects the National Flag, the Constitution and the National Anthem.
+# d0c1bc8d99 Ancient Mound (Vaishya Tekri)
+A Mauryan-period stupa site at Ujjain, Madhya Pradesh, from about the 3rd century BCE.
+About 350 feet wide and at least 100 feet high, nearly three times the diameter of the Great Stupa at Sanchi.
+Protected by the ASI. Digging in 1938-39 was stopped after a reported gas leak, and the state now plans to restart it.
+Parts of a stupa: anda (dome), harmika (balcony), yashti (pole), chhatri (umbrella), torana (gateway) and pradakshinapatha (path around it).
+# 332e030f28 Commonwealth Games 2026
+Held at Glasgow, Scotland. India won 39 medals.
+The 2030 centenary games will be in Ahmedabad. India also hosted in 2010 at Delhi.
+First held in 1930 in Canada as the British Empire Games. India first took part in 1934.
+The Commonwealth has 56 countries. Gabon and Togo joined last, in 2022.
+The London Declaration (1949) let republics be members.
+# ef955e153e GOBARdhan Scheme
+A national scheme to make Compressed Biogas (CBG) from dung, crop residue and organic waste.
+Central Sector Scheme under the Ministry of Petroleum and Natural Gas. ₹23,731 crore, from 2026-27 to 2035-36.
+City gas companies must buy CBG: 3% in 2026-27, 4% in 2027-28 and 5% from 2028-29.
+Aim: raise CBG output nearly ten times.
+It began in 2018 under Swachh Bharat Mission (Grameen).
+# 41bc00efa7 Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)
+₹6,000 a year to each eligible landholding farmer family, in three parts of ₹2,000 through DBT.
+In news: continued from 2026-27 to 2030-31 with ₹3.15 lakh crore.
+Central Sector Scheme under the Ministry of Agriculture and Farmers Welfare. States and UTs identify the beneficiaries.
+Family means husband, wife and minor children. The old 2-hectare limit is gone.
+Tenant farmers who only lease land are not covered.
+Kisan e-Mitra is its AI chatbot.
+# 04543fd15e Khelo India Scheme
+In news: the revamped scheme and support to National Sports Federations got ₹36,441 crore for five years (2026-27 to 2030-31).
+Run by the Ministry of Youth Affairs and Sports through the Sports Authority of India.
+Began in 2017-18 by merging three schemes, including the Rajiv Gandhi Khel Abhiyan.
+Khelo India Athletes get ₹10,000 a month as pocket allowance.
+Works towards the 2030 Commonwealth Games and India's bid for the 2036 Olympics.

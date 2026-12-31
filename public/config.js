@@ -24,6 +24,7 @@ window.LEARN_CONFIG = {
   examTags: { BPSC: "Science + Bihar Special" },   // small line above the big percentage
   // subject order inside Current Affairs = order of the Vision IAS contents page (others follow)
   caSubjects: ["Polity & Governance", "International Relations", "Economy", "Security", "Environment & Ecology", "Society & Social Issues", "Science & Technology", "Art & Culture", "Ethics", "Schemes in News"],
+  pointsFor: ["upsc-vision-aug-26"],       // topic files that have summary points in active recall (public/points/<slug>.json, made by tools/build_points.py)
   dualViewCategory: "Current Affairs",     // this category gets the "Month by month" / "Subject wise" switch
   // exam dates for the time-vs-topics timeline (YYYY-MM-DD). Source for UPSC: UPSC Examination Calendar 2027 (upsc.gov.in)
   examDates: {

@@ -332,11 +332,14 @@ const named = l => { const m = topNames(); return l.filter(d => m[d.slug + "__" 
 const GRADES = ["Forgot", "Partly", "Remembered"];
 function revHTML(){ const items = named(dueList()), early = items.length ? [] : named(openTopics()), doneToday = revPerDay()[dayKey(Date.now())] || 0, n = Math.min((items.length ? items : early).length, revTarget);
   return `<section class="rev" id="rev"><header><h3>Revise today</h3><span class="tp">${doneToday}/${revTarget} revised</span></header>
-    <p class="muted rnote">Recall each topic from memory first, then check your notes. What you remember comes back later (after 1, 3, 7, 21 and 45 days). What you forget comes back tomorrow.</p>
+    <p class="muted rnote">Recall each topic from memory first, then check yourself. What you remember comes back later (after 1, 3, 7, 21 and 45 days). What you forget comes back tomorrow.</p>
     ${items.length ? `<button class="primary rcgo" data-rc="due">Start recall · ${n} topic${n > 1 ? "s" : ""}</button>
     <div class="list">${items.slice(0, 40).map(d => `<label class="item topic-row"><span class="ck"><input type="checkbox" data-rv="${esc(d.slug)}" data-rid="${esc(d.id)}" aria-label="Mark ${esc(d.top.title)} as revised">${BOX}</span><span class="it">${esc(d.top.title)} <small class="rsub">${esc(d.top.subject)} · revision ${d.stage + 1} of ${GAPS.length}${d.late ? ` · ${d.late} day${d.late > 1 ? "s" : ""} late` : ""}${d.grade === 0 || d.grade === 1 ? ` · <span class="weak">${d.grade ? "partly remembered" : "forgot"} last time</span>` : ""}</small></span><button class="rcb" data-rc="${esc(d.slug + "__" + d.id)}">Recall</button></label>`).join("")}</div>${items.length > 40 ? `<p class="muted">+${items.length - 40} more after these</p>` : ""}`
       : `<p class="muted">Nothing due today. Topics you tick today come back tomorrow.</p>${early.length ? `<button class="rcgo" data-rc="early">Test yourself early · ${n} topic${n > 1 ? "s" : ""}</button>` : ""}`}</section>`; }
 
+// summary points of a month, only for the topic files named in config pointsFor (tools/build_points.py makes them)
+const pointFiles = {};
+const pointsOf = slug => pointFiles[slug] || (pointFiles[slug] = (C.pointsFor || []).includes(slug) ? getJSON(`points/${slug}.json`).catch(() => { delete pointFiles[slug]; return {}; }) : Promise.resolve({}));
 function startRecall(kind){
   let q = named(openTopics());
   q = kind === "due" ? q.filter(d => d.late >= 0).slice(0, revTarget) : kind === "early" ? q.slice(0, revTarget) : q.filter(d => d.slug + "__" + d.id === kind);
@@ -354,14 +357,16 @@ function startRecall(kind){
       <p id="rcm">Close your notes. What is it, why does it matter, and which facts can Prelims ask?</p>
       <textarea id="rcp" maxlength="${PTS_MAX}" rows="5" aria-label="Your key points" placeholder="Write your key points, or say them aloud"></textarea>
       <div id="rcs"><button class="primary" id="rcc">Check myself</button> <button id="rck">Skip</button></div>`;
-    box.scrollTop = 0; $("#rcp").focus();
+    box.scrollTop = 0; $("#rcp").focus(); pointsOf(d.slug);
     $(".rcx").onclick = close; $("#rck").onclick = () => { i++; ask(); };
-    $("#rcc").onclick = () => {
-      $("#rcm").textContent = "Now open your notes and compare. Add what you missed, then grade yourself honestly.";
+    $("#rcc").onclick = async () => {
+      $("#rcc").disabled = true; const sum = (await pointsOf(d.slug))[d.id] || []; if (q[i] !== d || !box.isConnected) return;
+      $("#rcm").textContent = `${sum.length ? "Compare with the summary points." : "Now open your notes and compare."} Add what you missed, then grade yourself honestly.`;
+      if (sum.length) $("#rcm").insertAdjacentHTML("afterend", `<div class="rcsum"><b>Summary points</b><ul>${sum.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`);
       if (old) $("#rcp").insertAdjacentHTML("beforebegin", `<div class="rco"><b>Your points last time</b><p>${esc(old)}</p></div>`);
       $("#rcs").innerHTML = `${lec(cat && catOf(cat))}<div class="rcg">${GRADES.map((g, n) => { const [st, days] = nextRecall(d, n); return `<button data-g="${n}"><b>${g}</b><small>${st >= GAPS.length ? "cycle complete" : days === 1 ? "again tomorrow" : `again in ${days} days`}</small></button>`; }).join("")}</div>`;
       $("#rcs").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { tally[+b.dataset.g]++; markRevised(d.slug, d.id, +b.dataset.g, $("#rcp").value.trim() || old); i++; ask(); });
-      $("#rcs [data-g]").focus();
+      if (sum.length) box.scrollTop = 0; else $("#rcs [data-g]").focus();
     };
   };
   const end = () => {
