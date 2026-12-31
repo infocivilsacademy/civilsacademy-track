@@ -40,6 +40,10 @@ async function onUser(u){
     for (const src of [remote, done]) for (const s in src) if (src[s] && typeof src[s] === "object") {
       merged[s] = Object.assign(merged[s] || {}, src[s]);
     }
+    // a recall done later on another device wins over this device's older copy
+    const R = remote, D = done;
+    for (const k in R._rcl || {}) if (D._rcl?.[k] && R._rcl[k][3] > D._rcl[k][3]) { merged._rcl[k] = R._rcl[k]; if (R._pts?.[k]) merged._pts[k] = R._pts[k]; }
+    for (const k in R._rev || {}) if (R._rev[k].length > (D._rev?.[k] || []).length) merged._rev[k] = R._rev[k];
     done = merged; lsSave();
     await F.setDoc(ref, done);
     const us = await F.getDoc(F.doc(db, "users", u.uid));
@@ -287,27 +291,91 @@ function subNav(list, tops){
 /* ---------- study heatmap: ticks per day vs the student's own daily target ---------- */
 const TK = "learn-target-v1", HK = "learn-heatdays-v1";
 let target = +localStorage.getItem(TK) || 5; window.__studyT = () => target; let heatDays = +localStorage.getItem(HK) || 30;
-/* spaced repetition: revise a ticked topic 1, 3, 7, 21 and 45 days after it was first studied */
+/* spaced repetition: revise a ticked topic 1, 3, 7, 21 and 45 days after it was first studied (recalled on time each time) */
 const RK = "learn-revtarget-v1", GAPS = [1, 3, 7, 21, 45], DAY = 864e5;
 let revTarget = +localStorage.getItem(RK) || 10, heatMode = localStorage.getItem("learn-heatmode-v1") || "study";
 const revOf = (slug, id) => ((done._rev || {})[slug + "__" + id] || []);
 const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
-function dueList(){ const out = [], today = dayStart(Date.now());
-  for (const s in done) if (s[0] !== "_") for (const id in done[s]) { const t = done[s][id]; if (typeof t !== "number") continue;
-    const r = revOf(s, id); if (r.length >= GAPS.length) continue;
-    const due = dayStart(t) + GAPS[r.length] * DAY; if (due <= today && !(r.length && dayStart(r[r.length - 1]) === today)) out.push({ slug: s, id, stage: r.length, late: Math.round((today - due) / DAY) }); }
+/* active recall: the student recalls a topic from memory, then grades it (0 forgot, 1 partly, 2 remembered).
+   done._rcl[slug__id] = [stage, next due day, last grade, time], done._pts[slug__id] = the student's own key points */
+const PTS_MAX = 400, PTS_BUDGET = 400000;  // one Firestore document holds everything, limit 1 MB
+function sched(slug, id){  // where a ticked topic stands: stage 0-5 and the day it is due
+  const t = done[slug][id], c = done._rcl?.[slug + "__" + id];
+  if (c && c[3] >= t) return { stage: c[0], due: c[1], grade: c[2], last: c[3] };
+  const r = c ? [] : revOf(slug, id);  // ticked again after a recall: start over
+  return { stage: Math.min(r.length, GAPS.length), due: dayStart(t) + (GAPS[r.length] || 0) * DAY, grade: null, last: r[r.length - 1] || 0 };
+}
+function nextRecall(x, g){  // [stage, days from today] after grading g
+  if (g === 0) return [0, 1];
+  if (g === 1) return [x.stage, x.stage ? 2 : 1];
+  const early = Math.round((x.due - dayStart(Date.now())) / DAY); if (early > 0) return [x.stage, early];  // recalled before time: the plan stays
+  const n = x.stage + 1; return [n, n < GAPS.length ? GAPS[n] - GAPS[n - 1] : 0];
+}
+function openTopics(){ const out = [], today = dayStart(Date.now());  // ticked topics still in the revision cycle, not yet revised today
+  for (const s in done) if (s[0] !== "_") for (const id in done[s]) { if (typeof done[s][id] !== "number") continue;
+    const x = sched(s, id); if (x.stage >= GAPS.length || (x.last && dayStart(x.last) === today)) continue;
+    out.push({ slug: s, id, ...x, late: Math.round((today - x.due) / DAY) }); }
   return out.sort((a, b) => b.late - a.late); }
+const dueList = () => openTopics().filter(d => d.late >= 0);
 function revPerDay(){ const m = {}; for (const k in (done._rev || {})) for (const t of done._rev[k]) { const d = dayKey(t); m[d] = (m[d] || 0) + 1; } return m; }
-async function markRevised(slug, id){ const k = slug + "__" + id; done._rev = done._rev || {}; const arr = [...(done._rev[k] || []), Date.now()]; done._rev[k] = arr; lsSave();
-  if (fb && user) { try { await fb.F.updateDoc(fb.F.doc(fb.db, "progress", user.uid), { ["_rev." + k]: arr }); } catch { try { await fb.F.setDoc(fb.F.doc(fb.db, "progress", user.uid), done); } catch { toast("Not saved online. Check your connection."); } } } }
+async function markRevised(slug, id, grade = 2, points){
+  const k = slug + "__" + id, now = Date.now(), [stage, days] = nextRecall(sched(slug, id), grade), up = {};
+  const put = (f, v) => { (done[f] = done[f] || {})[k] = v; up[f + "." + k] = v; };
+  put("_rev", [...revOf(slug, id), now]); put("_rcl", [stage, dayStart(now) + days * DAY, grade, now]);
+  if (points !== undefined && points !== (done._pts?.[k] || "")) {
+    if (points && new Blob([JSON.stringify(done._pts || {}), points]).size > PTS_BUDGET) toast("Your saved points are full. This recall is counted, but its points were not saved."); else put("_pts", points); }
+  lsSave();
+  if (fb && user) { try { await fb.F.updateDoc(fb.F.doc(fb.db, "progress", user.uid), up); } catch { try { await fb.F.setDoc(fb.F.doc(fb.db, "progress", user.uid), done); } catch { toast("Not saved online. Check your connection."); } } } }
 let allTops = [];
-function revHTML(){ const due = dueList(), name = {}; for (const x of allTops) if (!x.dup) name[x.slug + "__" + x.id] = x;
-  const items = due.filter(d => name[d.slug + "__" + d.id]); const doneToday = revPerDay()[dayKey(Date.now())] || 0;
+const topNames = () => { const m = {}; for (const x of allTops) if (!x.dup) m[x.slug + "__" + x.id] = x; return m; };
+const named = l => { const m = topNames(); return l.filter(d => m[d.slug + "__" + d.id]).map(d => ({ ...d, top: m[d.slug + "__" + d.id] })); };
+const GRADES = ["Forgot", "Partly", "Remembered"];
+function revHTML(){ const items = named(dueList()), early = items.length ? [] : named(openTopics()), doneToday = revPerDay()[dayKey(Date.now())] || 0, n = Math.min((items.length ? items : early).length, revTarget);
   return `<section class="rev" id="rev"><header><h3>Revise today</h3><span class="tp">${doneToday}/${revTarget} revised</span></header>
-    <p class="muted rnote">Spaced repetition: each topic you tick comes back for revision after 1, 3, 7, 21 and 45 days.</p>
-    ${items.length ? `<div class="list">${items.slice(0, 40).map(d => { const x = name[d.slug + "__" + d.id];
-      return `<label class="item topic-row"><span class="ck"><input type="checkbox" data-rv="${esc(d.slug)}" data-rid="${esc(d.id)}">${BOX}</span><span class="it">${esc(x.title)} <small class="rsub">${esc(x.subject)} · revision ${d.stage + 1} of ${GAPS.length}${d.late ? ` · ${d.late} day${d.late > 1 ? "s" : ""} late` : ""}</small></span></label>`; }).join("")}</div>${items.length > 40 ? `<p class="muted">+${items.length - 40} more after these</p>` : ""}`
-      : `<p class="muted">Nothing due today. Topics you tick today come back tomorrow.</p>`}</section>`; }
+    <p class="muted rnote">Recall each topic from memory first, then check yourself. What you remember comes back later (after 1, 3, 7, 21 and 45 days). What you forget comes back tomorrow.</p>
+    ${items.length ? `<button class="primary rcgo" data-rc="due">Start recall · ${n} topic${n > 1 ? "s" : ""}</button>
+    <div class="list">${items.slice(0, 40).map(d => `<label class="item topic-row"><span class="ck"><input type="checkbox" data-rv="${esc(d.slug)}" data-rid="${esc(d.id)}" aria-label="Mark ${esc(d.top.title)} as revised">${BOX}</span><span class="it">${esc(d.top.title)} <small class="rsub">${esc(d.top.subject)} · revision ${d.stage + 1} of ${GAPS.length}${d.late ? ` · ${d.late} day${d.late > 1 ? "s" : ""} late` : ""}${d.grade === 0 || d.grade === 1 ? ` · <span class="weak">${d.grade ? "partly remembered" : "forgot"} last time</span>` : ""}</small></span><button class="rcb" data-rc="${esc(d.slug + "__" + d.id)}">Recall</button></label>`).join("")}</div>${items.length > 40 ? `<p class="muted">+${items.length - 40} more after these</p>` : ""}`
+      : `<p class="muted">Nothing due today. Topics you tick today come back tomorrow.</p>${early.length ? `<button class="rcgo" data-rc="early">Test yourself early · ${n} topic${n > 1 ? "s" : ""}</button>` : ""}`}</section>`; }
+
+// summary points of a month, only for the topic files named in config pointsFor (tools/build_points.py makes them)
+const pointFiles = {};
+const pointsOf = slug => pointFiles[slug] || (pointFiles[slug] = (C.pointsFor || []).includes(slug) ? getJSON(`points/${slug}.json`).catch(() => { delete pointFiles[slug]; return {}; }) : Promise.resolve({}));
+function startRecall(kind){
+  let q = named(openTopics());
+  q = kind === "due" ? q.filter(d => d.late >= 0).slice(0, revTarget) : kind === "early" ? q.slice(0, revTarget) : q.filter(d => d.slug + "__" + d.id === kind);
+  if (!q.length) return;
+  $("#rcl")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<dialog class="rcl" id="rcl" aria-label="Active recall"></dialog>`);
+  const box = $("#rcl"), tally = [0, 0, 0]; let i = 0;
+  const close = () => box.close();
+  box.addEventListener("close", () => { box.remove(); paintRev(); paintHeat(); });
+  const ask = () => {
+    if (i >= q.length) return end();
+    const d = q[i], k = d.slug + "__" + d.id, old = done._pts?.[k] || "", cat = catalog.find(c => c.slug === d.slug);
+    box.innerHTML = `<div class="rch"><span>${i + 1} of ${q.length} · ${esc(d.top.subject)}</span><button class="rcx" aria-label="Close">✕</button></div>
+      <h2>${esc(d.top.title)}</h2>
+      <p id="rcm">Close your notes. What is it, why does it matter, and which facts can Prelims ask?</p>
+      <textarea id="rcp" maxlength="${PTS_MAX}" rows="5" aria-label="Your key points" placeholder="Write your key points, or say them aloud"></textarea>
+      <div id="rcs"><button class="primary" id="rcc">Check myself</button> <button id="rck">Skip</button></div>`;
+    box.scrollTop = 0; $("#rcp").focus(); pointsOf(d.slug);
+    $(".rcx").onclick = close; $("#rck").onclick = () => { i++; ask(); };
+    $("#rcc").onclick = async () => {
+      $("#rcc").disabled = true; const sum = (await pointsOf(d.slug))[d.id] || []; if (q[i] !== d || !box.isConnected) return;
+      $("#rcm").textContent = `${sum.length ? "Compare with the summary points." : "Now open your notes and compare."} Add what you missed, then grade yourself honestly.`;
+      if (sum.length) $("#rcm").insertAdjacentHTML("afterend", `<div class="rcsum"><b>Summary points</b><ul>${sum.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`);
+      if (old) $("#rcp").insertAdjacentHTML("beforebegin", `<div class="rco"><b>Your points last time</b><p>${esc(old)}</p></div>`);
+      $("#rcs").innerHTML = `${lec(cat && catOf(cat))}<div class="rcg">${GRADES.map((g, n) => { const [st, days] = nextRecall(d, n); return `<button data-g="${n}"><b>${g}</b><small>${st >= GAPS.length ? "cycle complete" : days === 1 ? "again tomorrow" : `again in ${days} days`}</small></button>`; }).join("")}</div>`;
+      $("#rcs").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { tally[+b.dataset.g]++; markRevised(d.slug, d.id, +b.dataset.g, $("#rcp").value.trim() || old); i++; ask(); });
+      if (sum.length) box.scrollTop = 0; else $("#rcs [data-g]").focus();
+    };
+  };
+  const end = () => {
+    const n = tally[0] + tally[1] + tally[2]; if (!n) return close();
+    box.innerHTML = `<h2>${n} topic${n > 1 ? "s" : ""} recalled</h2><p class="rct">${GRADES.map((g, j) => `<span><b>${tally[j]}</b> ${g.toLowerCase()}</span>`).join("")}</p><p>${tally[0] ? "The ones you forgot come back tomorrow." : tally[1] ? "The partly remembered ones come back soon." : "All remembered. Well done!"}</p><button class="primary" id="rce">Done</button>`;
+    $("#rce").onclick = close; $("#rce").focus();
+  };
+  box.showModal(); ask();
+}
 function paintRev(){ const r = $("#rev"); if (r) r.outerHTML = revHTML(); }
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 function perDay(){ if (heatMode === "rev") return revPerDay(); const m = {}; for (const s in done) if (s[0] !== "_") for (const id in done[s]) { const t = done[s][id]; if (typeof t === "number" && t > 1e12) { const k = dayKey(t); m[k] = (m[k] || 0) + 1; } } return m; }
@@ -463,6 +531,7 @@ document.addEventListener("click", e => {
   const t = e.target;
   const hm = t.closest("[data-hm]"); if (hm) { heatMode = hm.dataset.hm; localStorage.setItem("learn-heatmode-v1", heatMode); paintHeat(); return; }
   const hd = t.closest("[data-hd]"); if (hd) { heatDays = +hd.dataset.hd; localStorage.setItem(HK, heatDays); paintHeat(); return; }
+  const rc = t.closest("[data-rc]"); if (rc) { e.preventDefault(); startRecall(rc.dataset.rc); return; }
   if (t.id === "in") return signIn();
   if (t.id === "out") return signOut();
   const jp = t.closest("[data-jump]"); if (jp) { e.preventDefault(); document.querySelector(jp.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }

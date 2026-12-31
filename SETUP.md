@@ -41,3 +41,10 @@ python tools/import_subjectwise.py tools/data/sarrthi.json --source "Sarrthi IAS
 - Firestore `progress/{uid}`: `{ "<subject>": { "<item id>": timestamp } }`
 - Firestore `users/{uid}`: name, email, photo, lastSeen (student list for the academy)
 - Free tier: 20k writes and 50k reads a day, about 2,000 to 4,000 active students a day before any bill.
+
+## Summary points in active recall (one month at a time)
+
+1. Write `tools/data/points/<slug>.txt`: a line `# <topic id> <title>`, then 3 to 6 points, one per line, in our own words and with no source named.
+2. `python tools/build_points.py <slug> <folder with the source .txt files>` lists numbers and names that the source does not contain, then writes `public/points/<slug>.json`.
+3. `python tools/review_points.py <slug> OUT.html` makes one page to read before it goes live.
+4. Add the slug to `pointsFor` in `public/config.js`.
